@@ -8,5 +8,5 @@ npm run dev      # http://localhost:4321
 npm run build    # static site in dist/
 ```
 
-Pushing to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
+Hosted on Vercel (Astro preset, `npm run build`, output `dist`). Pushing to `main` deploys.
 Earlier versions and experiments are kept in `docs/archive/`.
