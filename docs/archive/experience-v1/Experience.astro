@@ -1,0 +1,60 @@
+---
+import SectionHead from './SectionHead.astro'
+import { roles } from '../data/experience'
+// Experience: set like a contents page. Dates and place on the left, the role in large type, the work below it. No cards, no timeline, no ornament; the only motion is a hairline
+// that draws across as each role arrives, and the role, the organisation and the work coming in one after another (the lead first and furthest, the rest lighter).
+const bold = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+---
+<section id="experience" class="exp" aria-labelledby="experience-title">
+  <SectionHead id="experience-title" title="Experience" sub="Models that reach <em>real users.</em>" lede="Research that was shipped, measured and kept running." />
+  <ol class="roles">
+    {roles.map(r => (
+      <li class="role">
+        <i class="rule" aria-hidden="true"></i>
+        <div class="when"><span class="d">{r.when}</span><span class="p">{r.place}</span></div>
+        <div class="main">
+          <h3>{r.role}</h3>
+          <p class="org">{r.org}</p>
+          <ul class="pts">{r.points.map(t => <li set:html={bold(t)} />)}</ul>
+          <p class="tags">{r.tags}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '../scripts/motion'
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.utils.toArray<HTMLElement>('.exp .role').forEach((r) => {
+      const rule = r.querySelector('.rule'), when = r.querySelector('.when'), h = r.querySelector('h3'), org = r.querySelector('.org'), pts = r.querySelectorAll('.pts li'), tags = r.querySelector('.tags')
+      gsap.set(rule, { scaleX: 0, transformOrigin: 'left' }); gsap.set(h, { yPercent: 40, opacity: 0 }); gsap.set([when, org], { y: 14, opacity: 0 }); gsap.set([...pts, tags], { y: 10, opacity: 0 })
+      // the lead (the role) moves first and furthest, the supporting lines follow and travel less; they land together, so it reads as one gesture
+      gsap.timeline({ scrollTrigger: { trigger: r, start: 'top 82%', once: true }, defaults: { ease: 'expo.out' } })
+        .to(rule, { scaleX: 1, duration: 1.6 }, 0)
+        .to(h, { yPercent: 0, opacity: 1, duration: 1.2 }, 0.08)
+        .to(when, { y: 0, opacity: 1, duration: 1.0 }, 0.22)
+        .to(org, { y: 0, opacity: 1, duration: 1.0 }, 0.3)
+        .to(pts, { y: 0, opacity: 1, duration: 1.0, stagger: 0.14 }, 0.42)
+        .to(tags, { y: 0, opacity: 1, duration: 0.9 }, 0.7)
+    })
+  })
+</script>
+
+<style>
+  .exp { position: relative; z-index: 1; padding: 0 var(--gutter) clamp(5rem, 10vw, 9rem); max-width: 84rem; margin: 0 auto; }
+  .roles { list-style: none; margin: 0; padding: 0; }
+  .role { position: relative; display: grid; grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr); column-gap: clamp(2rem, 5vw, 5rem); padding: clamp(2.6rem, 5vw, 4.2rem) 0; transition: opacity 0.5s var(--ease); }
+  .rule { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
+  .when { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.55rem; font-size: 0.9rem; color: var(--faint); } .when .d { color: var(--muted); }
+  h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.8vw, 3.2rem); line-height: 1.02; letter-spacing: -0.02em; margin: 0; }
+  .org { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: #f4dd96; margin: 0.6rem 0 1.5rem; }
+  .pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; max-width: 42rem; }
+  .pts li { position: relative; padding-left: 1.2rem; color: var(--muted); line-height: 1.75; font-size: clamp(0.98rem, 1.3vw, 1.05rem); }
+  .pts li::before { content: ''; position: absolute; left: 0; top: 0.85em; width: 0.5rem; height: 1px; background: #f4dd96; opacity: 0.7; }
+  .pts :global(strong) { font-weight: 600; color: var(--text); }
+  .tags { margin: 1.4rem 0 0; font-size: 0.85rem; color: var(--faint); }
+  /* the role under the pointer stays; the others step back a little */
+  @media (hover: hover) { .roles:has(.role:hover) .role:not(:hover) { opacity: 0.5; } }
+  @media (max-width: 860px) { .role { grid-template-columns: 1fr; row-gap: 1.2rem; } .when { flex-direction: row; gap: 1.4rem; padding-top: 0; } }
+</style>

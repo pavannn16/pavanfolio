@@ -1,0 +1,182 @@
+---
+import SectionHead from './SectionHead.astro'
+// Work: the four projects, content only for now (details from the v1 portfolio and the current resume). The staging is being redesigned around The Starry Night;
+// the previous gate-and-garden version is in docs/archive/work-garden-v1.
+const plates = [
+  { n: 'I', k: 'tmdf', title: 'TMDF-Net', sub: 'Tri-Modal Dirichlet Fusion Network', domain: 'Clinical AI · EEG classification', year: '2025 — 2026',
+    big: '0.965', bigLabel: 'mean AUROC', metrics: ['KL divergence 0.211, −39% vs the best published Transformer', 'Beats the AI-assisted clinician benchmark (78.4% vs 71%)'],
+    desc: 'The first use of Dirichlet-Multinomial label distribution learning for clinical EEG: a tri-modal Transformer (TinyViT-21M, ResNet-34d, Conv1D–BiGRU) fused across six cross-modal layers to classify harmful brain activity, learning from the disagreement between experts instead of hiding it.',
+    tags: ['PyTorch', 'TinyViT', 'BiGRU', 'Cross-modal Transformer'],
+    fig: 'Spectrograms and raw EEG of a lateral periodic discharge: the signal the model learns to read', },
+  { n: 'II', k: 'smq', title: 'SMQ', sub: 'Scale Metadata Quantization', domain: 'LLM inference · Quantization', year: 'Oct 2025 — Mar 2026',
+    big: '−52%', bigLabel: 'memory against BF16', metrics: ['Zero quality loss on ARC-Challenge, HellaSwag and LAMBADA', '18-test CUDA int4 dequant kernel'],
+    desc: 'W4 int4 weights with E5Mx mini-float per-group scales on Phi-3.5-mini. The finding: mantissa precision (0–5 bits) has zero latency impact, so the scales compress 2× at no runtime cost. Verified with lm-eval on an A100.',
+    tags: ['CUDA', 'INT4', 'Phi-3.5-mini', 'A100', 'lm-eval'],
+    fig: 'A silicon wafer: the hardware SMQ is built to fit a larger model onto', },
+  { n: 'III', k: 'asl', title: 'ASL Transformer', sub: 'Landmark-aware spatio-temporal Transformer', domain: 'Computer vision · Sign language', year: '2023 — 2025',
+    big: '98.3%', bigLabel: 'top-1 on 250 signs', metrics: ['112 FPS on Jetson Orin Nano, INT8 + TFLite', 'FastAPI service: 1,000 req/s at 110 ms p95'],
+    desc: 'A spatio-temporal Transformer on MediaPipe skeletal keypoints for isolated ASL recognition across a 250-class, 250k-video corpus, compressed for the edge and served as a production microservice with 85%+ test coverage.',
+    tags: ['PyTorch', 'TFLite', 'MediaPipe', 'FastAPI', 'Jetson Orin'],
+    link: 'https://doi.org/10.1007/978-981-96-4536-7_24', badge: 'Springer ADCIS 2024, first author',
+    fig: 'Hand shapes and keypoints from the Isolated Sign Language Recognition benchmark', },
+  { n: 'IV', k: 'bio', title: 'Bioacoustics Monitor', sub: 'Bioacoustic species monitoring', domain: 'Audio ML · Biodiversity', year: '2024',
+    big: '84.2%', bigLabel: 'accuracy across 264 species', metrics: ['16,900 recordings from Kenya (BirdCLEF 2023)', 'Beats EfficientNetV2s (83.4%) and ResNet-50 (83.3%)'],
+    desc: 'EfficientNet-B1 fine-tuned on Mel spectrograms, with an end-to-end audio pipeline: five-second overlapping windows, STFT with 128 Mel bins, and stratified splits that keep the severe class imbalance honest.',
+    tags: ['EfficientNet-B1', 'Mel spectrograms', 'TensorFlow', 'BirdCLEF'],
+    link: 'https://doi.org/10.1109/ICDSNS62112.2024.10691115', badge: 'IEEE ICDSNS 2024, co-author',
+    fig: 'A singing wren: the kind of call the model learns to name', },
+]
+---
+<section id="work" class="work" aria-labelledby="work-title">
+  <SectionHead id="work-title" title="Work" sub="Four problems, <em>one standard.</em>"
+    lede="Each was built to hold up in a paper and to run in the real world." />
+  <div class="pin" style={`--n:${plates.length}`} data-figs={JSON.stringify(plates.map(p => `/art/work/fig-${p.k}.webp`))}>
+    <div class="pinned">
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <p class="tag" aria-hidden="true"><span class="t">Work</span><span class="pg"><b class="cur">1</b> / {plates.length}</span></p>
+      <div class="scene">
+        {plates.map((p, i) => (
+          <article class="project" data-i={i} aria-label={p.title}>
+            <img class="fig" src={`/art/work/fig-${p.k}.webp`} alt={p.fig} loading="lazy" decoding="async" />
+            <div class="body">
+              <p class="domain">{p.domain}<span class="yr">{p.year}</span></p>
+              <h3>{p.title}</h3>
+              <p class="sub">{p.sub}</p>
+              <p class="big"><span class="num">{p.big}</span><span class="lab">{p.bigLabel}</span></p>
+              <p class="desc">{p.desc}</p>
+              <ul class="metrics">{p.metrics.map(m => <li>{m}</li>)}</ul>
+              <ul class="tags">{p.tags.map(t => <li>{t}</li>)}</ul>
+              {p.link && <a class="doi" href={p.link} target="_blank" rel="noopener">{p.badge} <span aria-hidden="true">↗</span></a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountSkyWork, type Stop, type View } from '../scripts/skywork'
+  const root = document.querySelector('.work') as HTMLElement
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.16, rootMargin: '0px 0px -8% 0px' })
+  root.querySelectorAll('.sh').forEach(el => io.observe(el))
+
+  // ---- the camera: scroll is the flight. Four bodies of the painting, each a stop. ----
+  const mq = matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)')
+  const pin = root.querySelector<HTMLElement>('.pin')!, canvas = root.querySelector<HTMLCanvasElement>('.sky')!, cur = root.querySelector<HTMLElement>('.cur')!
+  const items = [...root.querySelectorAll<HTMLElement>('.project')]
+  const N = items.length, STEP = 1.18
+  // u, v: the body in the painting (v up); z: how far in (screen heights per painting height); R: the figure's lens, in screen heights
+  const STOPS: Stop[] = [
+    { u: 0.538, v: 1 - 0.344, z: 2.2, R: 0.30 },     // I   the great swirl
+    { u: 0.797, v: 1 - 0.167, z: 2.0, R: 0.30 },     // II  the moon
+    { u: 0.418, v: 1 - 0.508, z: 2.5, R: 0.27 },     // III the big star by the cypress
+    { u: 0.338, v: 1 - 0.167, z: 3.0, R: 0.27 },     // IV  the star at the top left
+  ]
+  const FS: [number, number] = [0.30, 0.50]            // where the focused body sits on the screen
+  const sm = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+  const parts = items.map(el => [...el.querySelectorAll<HTMLElement>('.body > *')])
+  const setParts = (k: number, enter: number, leave: number) => {
+    parts[k].forEach((el, j) => {
+      const e = Math.max(0, Math.min(1, enter * 1.7 - j * 0.085)), l = Math.max(0, Math.min(1, leave * 1.5 - j * 0.04))
+      const v = e * (1 - l), dy = (1 - e) * 22 - l * 14, bl = (1 - e) * 9 + l * 8
+      el.style.opacity = v.toFixed(3); el.style.transform = dy ? `translate3d(0, ${dy.toFixed(1)}px, 0)` : ''
+      el.style.filter = bl > 0.15 ? `blur(${bl.toFixed(1)}px)` : ''
+    })
+  }
+  let sky: ReturnType<typeof mountSkyWork> | null = null, running = false, visible = false, P = 0, entry = 1, target = 0, last = 0
+  const apply = () => {
+    const i = Math.min(N - 1, Math.floor(P + 1e-6)), f = P - i, j = Math.min(N - 1, i + 1)
+    const t = i >= N - 1 ? 0 : sm(0.34, 0.92, f), a = STOPS[i], b = STOPS[j]
+    items.forEach((el, k) => {
+      const showing = (k === i && t < 0.999) || (k === j && k !== i && t > 0.001)
+      el.style.visibility = showing ? 'visible' : 'hidden'; el.style.pointerEvents = (k === i && t < 0.5) || (k === j && t >= 0.5) ? 'auto' : 'none'
+      if (k === i) setParts(k, k === 0 ? Math.max(0, Math.min(1, entry)) : 1, t)
+      else if (k === j) setParts(k, Math.max(0, Math.min(1, (t - 0.30) / 0.70)), 0)
+    })
+    cur.textContent = String(Math.min(N, Math.round(P) + 1))
+    // the flight: the focus glides along an arc, the camera pulls back as it goes, and the paint rushes outward along its strokes
+    const sw = Math.sin(Math.PI * t)
+    const du = b.u - a.u, dv = b.v - a.v
+    const focus: [number, number] = [a.u + du * t + (-dv) * 0.10 * sw, a.v + dv * t + (du * 1.2) * 0.10 * sw]
+    const zoom = (a.z + (b.z - a.z) * t) * (1 - 0.30 * sw)
+    const en = sm(0.05, 0.9, entry)
+    const view: View = {
+      focus, zoom, fs: FS, boost: 3.2 * sw, show: i === 0 ? sm(0, 0.55, entry) : 1, glaze: 0.50,
+      a, ga: (i === 0 ? sm(0.35, 1, entry) : 1) * (1 - sm(0.0, 0.34, t)), ia: i,
+      b: j !== i ? b : null, gb: j !== i ? sm(0.62, 0.98, t) : 0, ib: j,
+    }
+    void en
+    sky?.draw(view, performance.now() / 1000)
+  }
+  const progress = (now: number) => {
+    const top = pin.getBoundingClientRect().top
+    target = Math.max(0, Math.min(N - 1, -top / (innerHeight * STEP)))
+    entry = top > 0 ? Math.max(0, Math.min(1, 1 - top / (innerHeight * 0.7))) : 1
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now
+    P += (target - P) * (1 - Math.exp(-dt * 7))               // inertia: the camera glides after the scroll
+    if (Math.abs(target - P) < 5e-4) P = target
+  }
+  const loop = (now: number) => { if (!running) return; progress(now); apply(); requestAnimationFrame(loop) }
+  const start = () => { if (!running && visible && mq.matches && sky) { running = true; last = performance.now(); requestAnimationFrame(loop) } }
+  // never rest half-way through a flight: when the user stops scrolling, finish the move (or return to the stop). One gentle nudge, absolute target.
+  let lockUntil = 0, settleTimer = 0
+  addEventListener('scroll', () => {
+    if (performance.now() < lockUntil) return
+    clearTimeout(settleTimer)
+    if (!mq.matches || !visible) return
+    settleTimer = window.setTimeout(() => {
+      const top = pin.getBoundingClientRect().top, Pn = -top / (innerHeight * STEP), i = Math.floor(Pn), f = Pn - i
+      if (Pn <= 0 || Pn >= N - 1 || f < 0.38 || f > 0.985) return
+      const to = f < 0.62 ? i + 0.3 : i + 1, pinAbs = top + scrollY
+      lockUntil = performance.now() + 1100
+      scrollTo({ top: Math.round(pinAbs + to * innerHeight * STEP), behavior: 'smooth' })
+    }, 190)
+  }, { passive: true })
+  const setup = () => {
+    root.classList.toggle('pinmode', mq.matches)
+    if (mq.matches) {
+      if (!sky) sky = mountSkyWork(canvas, JSON.parse(pin.dataset.figs!))
+      sky?.size(); progress(performance.now()); P = target; apply(); start()
+    } else { running = false; items.forEach(el => { el.style.cssText = ''; parts[items.indexOf(el)].forEach(p => { p.style.cssText = '' }) }) }
+  }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else running = false }, { rootMargin: '30% 0px' }).observe(pin)
+  addEventListener('resize', () => { if (mq.matches) { sky?.size(); apply() } })
+  mq.addEventListener('change', setup); setup()
+</script>
+
+<style>
+  .work { position: relative; z-index: 1; padding: 0 var(--gutter) clamp(5rem, 10vw, 9rem); max-width: 84rem; margin: 0 auto; }
+  .sky, .tag { display: none; }
+  .project { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; margin-bottom: clamp(4rem, 10vw, 8rem); }
+  .fig { width: 100%; height: auto; display: block; }
+  .domain { font-family: var(--brand); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .domain .yr { font-family: var(--mono); letter-spacing: 0.06em; color: var(--faint); text-transform: none; }
+  h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.02em; margin: 0.9rem 0 0.35rem; }
+  .sub { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.18rem; color: var(--muted); }
+  .big { display: flex; align-items: baseline; gap: 0.9rem; margin: 1.6rem 0 1.4rem; flex-wrap: wrap; }
+  .big .num { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(3rem, 7vw, 5.4rem); line-height: 0.9; color: #f4dd96; letter-spacing: -0.01em; }
+  .big .lab { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--faint); text-transform: uppercase; }
+  .desc { color: var(--muted); max-width: 36rem; font-size: 0.98rem; }
+  .metrics { list-style: none; margin: 1.3rem 0 0; display: grid; gap: 0.45rem; font-size: 0.9rem; color: var(--text); max-width: 36rem; }
+  .metrics li { padding-left: 1.1rem; position: relative; }
+  .metrics li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.5rem; height: 1px; background: #f4dd96; opacity: 0.7; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin-top: 1.4rem; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--faint); }
+  .doi { display: inline-block; margin-top: 1.4rem; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); border-bottom: 1px solid rgba(244, 221, 150, 0.45); padding-bottom: 2px; transition: color 0.3s, border-color 0.3s; }
+  .doi:hover { color: #f4dd96; border-color: #f4dd96; }
+
+  /* ---- the flight: a sticky stage; the painting is the background, the words sit on the right, scroll is the camera ---- */
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+    .pin { height: calc(100vh + (var(--n) - 1) * 118vh); position: relative; }
+    .pinned { position: sticky; top: 0; height: 100vh; min-height: 34rem; }
+    .sky { display: block; position: absolute; z-index: 0; left: 50%; top: 0; width: 100vw; height: 100vh; transform: translateX(-50%); }
+    .scene { position: absolute; inset: 0; z-index: 2; }
+    .project { position: absolute; inset: 0; margin: 0; padding: 4.5rem 0 3rem; display: flex; justify-content: flex-end; align-items: center; }
+    .project .fig { display: none; }
+    .project .body { width: min(35rem, 48%); }
+    .project .body > * { will-change: transform, opacity, filter; }
+    .tag { display: flex; position: absolute; z-index: 6; left: 0; bottom: 2.2rem; align-items: baseline; gap: 0.9rem; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .tag .pg { color: var(--faint); } .tag b { color: var(--text); font-weight: 400; }
+  }
+  @media (max-width: 860px) { .project { grid-template-columns: 1fr; gap: 1.6rem; } }
+</style>

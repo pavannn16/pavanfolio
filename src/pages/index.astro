@@ -1,0 +1,271 @@
+---
+import '../styles/global.css'
+import About from '../components/About.astro'
+import Work from '../components/Work.astro'
+import Experience from '../components/Experience.astro'
+import Research from '../components/Research.astro'
+import Skills from '../components/Skills.astro'
+import Contact from '../components/Contact.astro'
+import Pen from '../components/Pen.astro'
+import name from '../data/name-strokes.json'
+import { words as allWords } from '../data/word-strokes.json'
+const words = allWords.filter((w: any) => w.text !== 'count.')
+// the last word never stays: it is written by the same pen as the name, held, then lifts away and the next is written (matter, ship, scale, help)
+const cw = Math.max(...words.map((w: any) => w.viewBox[2])), ch = words[0].viewBox[3]
+// the name is written by all twelve letters at once: every letter's pen takes the same ~0.95 s, and the letters only ripple in from left to right
+const glyphs = name.glyphs.map((g: any, i: number) => {
+  const d0 = g.pen[0].delay, last = g.pen[g.pen.length - 1], k = 0.95 / (last.delay + last.dur - d0)
+  return { ...g, pen: g.pen.map((st: any) => ({ ...st, delay: +(i * 0.05 + (st.delay - d0) * k).toFixed(3), dur: +(st.dur * k).toFixed(3) })) }
+})
+const nav = [
+  ['about', '#about'],
+  ['work', '#work'],
+  ['experience', '#experience'],
+  ['research', '#research'],
+  ['skills', '#skills'],
+  ['resume', 'https://drive.google.com/file/d/1dexAuieb3iAAC-vVMcXGAGL8cDsScME3/view?usp=sharing'],
+  ['contact', '#contact'],
+]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#020307" />
+    <title>Pavan Chauhan — ML Engineer</title>
+    <meta name="description" content="Machine learning engineer and applied researcher. I build models that run fast enough to matter." />
+    <meta property="og:title" content="Pavan Chauhan — ML Engineer" />
+    <meta property="og:description" content="Machine learning engineer and applied researcher. I build models that run fast enough to matter." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" />
+    <!-- every load, except reduced motion: decided before first paint, so nothing flashes -->
+    <script is:inline>
+      // The intro plays on a fresh visit, a reload and the home link, always from the very top (the browser must not restore a scroll position or jump to an anchor under it).
+      // It is skipped only when you come back to a place you were already at: Back, or "All work" from a project page (#work).
+      try {
+        var nv = performance.getEntriesByType('navigation')[0], ty = nv && nv.type, back = ty === 'back_forward',
+            fromWork = ty === 'navigate' && location.hash && document.referrer.indexOf(location.origin + '/work/') === 0
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !back && !fromWork) {
+          document.documentElement.dataset.loading = '1'; history.scrollRestoration = 'manual'
+          if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+          scrollTo(0, 0)
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <!-- Header: on load only the name, centred. Past ~300px of scroll the name glides left and the toolbar fades in. -->
+    <a class="skip" href="#about">Skip to the content</a>
+    <header class="nav" id="nav" data-open="false">
+      <a href="#" class="brand" id="brand" aria-label="Pavan Chauhan">
+        <!-- the wordmark is drawn with a pen: each filled glyph is revealed along its own centre-line, in writing order (scripts/prep-name.py) -->
+        <svg class="mark" viewBox={name.viewBox.join(' ')} style={`width:${name.viewBox[2]}em;height:${name.viewBox[3]}em`} aria-hidden="true">
+          {glyphs.map((g, i) => (
+            <g transform={`translate(${g.x} 0) scale(${g.s})`}>
+              <mask id={`pen${i}`} maskUnits="userSpaceOnUse" x="-0.4" y="-1.2" width="2.2" height="2">
+                {g.pen.map(st => <path d={st.d} pathLength="1" style={`--d:${st.delay}s;--t:${st.dur}s`} stroke-width={g.sw} />)}
+              </mask>
+              <path d={g.d} mask={`url(#pen${i})`} />
+            </g>
+          ))}
+        </svg>
+      </a>
+      <nav class="links" aria-label="Primary">
+        {nav.map(([l, h], i) => <a href={h} style={`--i:${i}`} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}><span class="t">{l}</span></a>)}
+      </nav>
+      <!-- small screens: one quiet selector that names the chapter you are in and opens a list -->
+      <div class="menu" id="menu" data-state="closed">
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-list" aria-haspopup="true" aria-label="Sections">
+          <span class="menu-cur">Menu</span>
+          <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <ul class="menu-list" id="menu-list" aria-label="Sections">
+          {nav.map(([l, h], i) => <li style={`--i:${i}`}><a href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}><span class="t">{l}</span>{h.startsWith('http') && <span class="out" aria-hidden="true">↗</span>}</a></li>)}
+        </ul>
+      </div>
+    </header>
+
+    <!-- Intro: Adam rises from the bottom-left corner and God from the top-right, painted in like the hero; the sun and the name come up between their fingertips -->
+    <div class="intro" id="intro" aria-hidden="true"><canvas id="introart"></canvas></div>
+
+    <main id="main">
+    <section id="hero" class="hero" aria-labelledby="quote">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <img class="sky-fallback" src="/art/starry-night.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+
+      <h1 id="quote" aria-label="I build models that run fast enough to matter.">
+        <span aria-hidden="true">I build models<br class="m" /> that<br class="d" /> run fast<br class="m" /> enough to<br /><span class="accent" id="cycle" style={`width:${cw}em;height:${ch}em`}>
+          {words.map((w: any, i: number) => <Pen data={w} uid={`w${i}`} class={`w${i === 0 ? ' cur' : ''}`} />)}
+        </span></span>
+      </h1>
+    </section>
+
+    <About />
+    <Work />
+    <Experience />
+    <Research />
+    <Skills />
+    <Contact />
+    </main>
+
+    <script>
+      import { mountStarfield } from '../scripts/starfield'
+      import { mountHeader } from '../scripts/header'
+      import { runLoader } from '../scripts/loader'
+      import { lenis } from '../scripts/motion'
+      const canvas = document.getElementById('sky') as HTMLCanvasElement
+      mountStarfield(canvas, canvas.parentElement as HTMLElement, '/art/starry-night.webp')
+      mountHeader(document.getElementById('nav')!, document.getElementById('brand')!)
+      // the cycling last word: written, held, lifted away, the next written; forever
+      const cyc = document.getElementById('cycle')!
+      const ws = [...cyc.querySelectorAll<SVGElement>('.pen')]
+      const totals = [1.32, 1.2, 1.26, 1.2]
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let i = 0, started = false, timer = 0
+        const sleep = (ms: number) => new Promise<void>(r => { timer = window.setTimeout(r, ms) })
+        const run = async () => {
+          if (started) return; started = true
+          await sleep(document.documentElement.dataset.loading ? 0 : 600)
+          await sleep(2600)
+          for (;;) {
+            const el = ws[i]
+            el.classList.add('cur'); void el.getBoundingClientRect(); el.classList.add('on')
+            await sleep(totals[i] * 1000 + 3200)
+            // the old word loosens into the night while the pen is already starting the next
+            el.classList.remove('on'); el.classList.add('out')
+            setTimeout(() => el.classList.remove('cur', 'out'), 1100)
+            i = (i + 1) % ws.length
+            await sleep(420)
+          }
+        }
+        ws[0].classList.remove('cur')
+        window.addEventListener('sky:reveal', run, { once: true })
+      }
+      runLoader()
+      // coming back to a place (Back, or "All work" from a project): the intro is skipped, so settle exactly on the section once the layout is final
+      if (!document.documentElement.dataset.loading && location.hash.length > 1) {
+        const land = () => { const t = document.querySelector<HTMLElement>(location.hash); if (t) lenis ? lenis.scrollTo(t, { immediate: true, force: true }) : t.scrollIntoView() }
+        const go = () => { land(); setTimeout(land, 350); setTimeout(land, 1100) }   // again once images and the sticky layouts have settled
+        document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true })
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  /* ---- intro --------------------------------------------------------------- */
+  html[data-loading] { overflow: hidden; }
+  .intro { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  .intro::before { content: ''; position: absolute; inset: 0; transition: opacity 1.6s var(--ease) 0.2s;
+    background: radial-gradient(ellipse 72% 64% at 50% 47%, #0a0f22 0%, #04060f 52%, #010204 100%); }
+  html:not([data-loading]) .intro::before { opacity: 0; }
+  .intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .intro.gone { display: none; }
+  /* ---- header ------------------------------------------------------------ */
+  .nav {
+    --p: 0;           /* 0 = hero (name large, centred) → 1 = scrolled (name small, left, toolbar visible) */
+    --dx: 0px;        /* distance from the left gutter to the centre, measured in JS */
+    position: fixed; inset: 0 0 auto 0; z-index: 10; height: 3.9rem;
+    display: flex; justify-content: flex-end; align-items: center;
+    padding: 0 var(--gutter);
+    opacity: 0; animation: fade 1.4s var(--ease) 0.2s forwards;
+  }
+  .nav::before { content: ''; position: absolute; inset: 0 0 -2.5rem 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(2,3,7,0.8), rgba(2,3,7,0)); }
+  .nav::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: clamp(0, calc((var(--p) - 0.05) / 0.7), 1);
+    background: linear-gradient(90deg, transparent, rgba(233,236,232,0.16) 20%, rgba(233,236,232,0.16) 80%, transparent) bottom / 100% 1px no-repeat,
+      linear-gradient(180deg, rgba(2,3,7,0.97), rgba(2,3,7,0.92)); }
+  .nav[data-open='true']::after { -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); }
+  @keyframes fade { to { opacity: 1; } }
+
+  /* wordmark: a sturdy warm display serif beside the same antique italic as the last word of the quote, plain white.
+     Large and centred in the hero; on scroll it glides left and shrinks into the toolbar. */
+  .brand { position: absolute; left: var(--gutter); top: 3.2rem; display: inline-flex; align-items: baseline; white-space: nowrap; line-height: 1;
+    font-size: clamp(2.7rem, 4.9vw, 4.7rem); color: var(--text); transform-origin: left center; text-shadow: 0 0 1.4rem rgba(2,4,22,0.55);
+    transform: translate3d(calc((1 - var(--p)) * var(--dx)), calc(-50% - var(--p) * 1.25rem), 0) scale(calc(1 - 0.5 * var(--p))); will-change: transform;
+    }
+  html[data-loading] .nav { --p: 0 !important; }   /* whatever the scroll position was, the intro starts with the name centred */
+  html[data-loading] .brand { top: 50vh; transition: none; }
+  .brand { transition: top 1.8s cubic-bezier(0.65, 0, 0.2, 1); }
+  .brand .mark { display: block; overflow: visible; fill: currentColor; filter: drop-shadow(0 0 0.3rem rgba(24, 12, 0, 0.45)) drop-shadow(0 0 1.4rem rgba(2, 4, 22, 0.55)); }   /* constant: swapping a filter at the hand-off made the glide stutter */
+  /* legibility on the sun comes from a soft scrim painted inside the intro canvas (introart.ts), so it has no box or edge to see */
+  /* written, letter by letter: the pen is a thick round stroke along each glyph's centre-line, drawn on in writing order */
+  .brand mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--t) cubic-bezier(0.45, 0.05, 0.4, 1) var(--d); }
+  html[data-loading='1'] .brand mask path { stroke-dashoffset: 1.08; transition: none; }
+  /* nav: plain type on the bar, in the same regular-weight Baskervville as the project names, on the wordmark's own line. The chapter you are in is simply brighter. */
+  .links { position: relative; display: flex; align-items: baseline; gap: clamp(1.8rem, 3.6vw, 3.4rem);
+  }
+  .links a { --q: clamp(0, calc((var(--p) - 0.28 - var(--i) * 0.05) / 0.4), 1); display: inline-block; opacity: var(--q);
+    transform: translate3d(0, calc((1 - var(--q)) * -0.45rem), 0); filter: blur(calc((1 - var(--q)) * 3px)); }
+  .nav[data-open='false'] .links { pointer-events: none; }
+  .links a { font-family: var(--serif); font-weight: 400; font-size: 1.04rem; line-height: 1; letter-spacing: 0.004em; text-transform: capitalize; color: rgba(233, 236, 232, 0.5); transition: color 0.45s var(--ease); }
+  .links a:hover, .links a[aria-current] { color: var(--text); }
+  .links :global(.mark) { position: absolute; left: 0; bottom: -0.5rem; height: 1px; width: 0; background: #f4dd96; pointer-events: none; opacity: var(--p); }
+  .nav .prog { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; pointer-events: none; transform: scaleX(var(--sp, 0)); transform-origin: left; opacity: var(--p);
+    background: linear-gradient(90deg, rgba(244, 221, 150, 0), rgba(244, 221, 150, 0.65)); }
+
+  /* small screens: the toolbar becomes one selector. It names the chapter you are in; opening it drops a short list of the same words, set in the page's own type. */
+  .menu { display: none; position: relative; margin-right: -0.4rem; }
+  .menu-btn { --q: clamp(0, calc((var(--p) - 0.3) / 0.4), 1); display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0 0.4rem; border: 0; background: none; cursor: pointer;
+    font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12rem; line-height: 1; letter-spacing: 0.004em; color: var(--text);
+    opacity: var(--q); transform: translate3d(0, calc((1 - var(--q)) * -0.45rem), 0); transition: color 0.4s var(--ease); }
+  .menu-cur { text-transform: capitalize; }
+  .menu-cur[data-on='true'] { color: #f4dd96; }
+  .chev { width: 0.62rem; height: 0.42rem; flex: none; opacity: 0.7; transition: transform 0.5s var(--ease); }
+  .menu[data-state='open'] .chev { transform: rotate(180deg); }
+  .nav[data-open='false'] .menu { pointer-events: none; }
+  .menu-list { position: absolute; right: -0.4rem; top: calc(100% + 0.55rem); width: min(17rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: 0.5rem 1.4rem 0.7rem; list-style: none;
+    background: rgba(4, 7, 16, 0.95); -webkit-backdrop-filter: blur(24px) saturate(1.1); backdrop-filter: blur(24px) saturate(1.1);
+    border: 1px solid rgba(233, 236, 232, 0.12); border-radius: 6px; box-shadow: 0 1.4rem 3rem rgba(0, 0, 0, 0.45);
+    visibility: hidden; opacity: 0; transform: translate3d(0, -0.5rem, 0); transform-origin: top right; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease), visibility 0s 0.5s; }
+  .menu[data-state='open'] .menu-list { visibility: visible; opacity: 1; transform: none; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease), visibility 0s; }
+  .menu-list li + li { border-top: 1px solid rgba(233, 236, 232, 0.09); }
+  .menu-list li { opacity: 0; transform: translate3d(0, -0.35rem, 0); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+  .menu[data-state='open'] .menu-list li { opacity: 1; transform: none; transition: opacity 0.6s var(--ease) calc(0.05s + var(--i) * 0.04s), transform 0.6s var(--ease) calc(0.05s + var(--i) * 0.04s); }
+  .menu-list a { display: flex; justify-content: space-between; align-items: baseline; min-height: 44px; padding: 0.62rem 0; font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.012em; text-transform: capitalize; color: var(--muted); transition: color 0.35s var(--ease), padding 0.45s var(--ease); }
+  .menu-list a:hover, .menu-list a:focus-visible { color: var(--text); }
+  .menu-list a[aria-current] { color: #f4dd96; padding-left: 0.2rem; }
+  .menu-list .out { font-family: var(--sans, inherit); font-size: 0.9rem; color: var(--faint); }
+  @media (max-width: 960px) { .links { display: none; } .menu { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .menu-list, .menu-list li, .chev { transition: none; } }
+
+  /* ---- hero: the quote and the painting, nothing else ----------------------- */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: visible; isolation: isolate; background: var(--bg); }
+
+  /* canvas stays invisible until the texture is decoded, then fades in: no black-to-art pop. JS makes it taller than the hero: the painting bleeds into the next section */
+  #sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -2; }
+
+
+  /* no-WebGL fallback: same artwork, graded and feathered with CSS */
+  .sky-fallback { display: none; position: absolute; z-index: -2; top: 0; right: 0; width: 76%; height: 100%; object-fit: cover; opacity: 0.55;
+    filter: saturate(0.6) hue-rotate(10deg) brightness(0.8);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%), linear-gradient(0deg, transparent 0, #000 34%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    mask-image: linear-gradient(90deg, transparent 0, #000 40%), linear-gradient(0deg, transparent 0, #000 34%); }
+  .hero[data-fallback='true'] .sky-fallback { display: block; }
+  .hero[data-fallback='true'] #sky { display: none; }
+
+  /* tagline: wide, bottom-left, as large as the screen allows ("3a") */
+  @property --w { syntax: '<percentage>'; inherits: false; initial-value: 120%; }
+  h1 { --w: 120%; transition: --w 2.4s var(--ease) 1.1s, filter 2s var(--ease) 1.1s;
+    -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--w) - 18%), transparent var(--w)); mask-image: linear-gradient(100deg, #000 calc(var(--w) - 18%), transparent var(--w));
+    padding: 0 4.2vw 3.8vw; font-family: var(--serif); font-weight: 400; font-size: clamp(2.8rem, 9.4vw, 11rem); line-height: 0.95; letter-spacing: -0.03em; }
+  h1 br.m { display: none; }
+  html[data-loading] h1 { --w: 0%; filter: blur(9px); transition: none; }   /* painted in from the left once the intro finishes */
+  /* the last word: antique printing-type italic (IM Fell English, with its swash ligatures), in the moon's own yellow */
+  h1 .accent { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.36em; line-height: 0.9; color: #f4dd96; letter-spacing: -0.01em;
+    font-feature-settings: 'liga' 1, 'dlig' 1, 'swsh' 1; padding-right: 0.04em; }
+  h1 #cycle { position: relative; display: inline-block; vertical-align: -0.28em; margin-top: -0.13em; padding: 0; }
+  h1 #cycle :global(.pen.w) { position: absolute; left: 0; top: 0; visibility: hidden; }
+  h1 #cycle :global(.pen.w.cur) { visibility: visible; }
+  h1 #cycle :global(.pen.w.out) { opacity: 0; filter: blur(5px); transform: translateY(-0.05em); transition: opacity 0.85s cubic-bezier(0.4, 0, 0.6, 1), filter 0.95s cubic-bezier(0.4, 0, 0.6, 1), transform 1s cubic-bezier(0.4, 0, 0.6, 1); }
+
+  @media (max-width: 860px) {
+    h1 { font-size: clamp(2.8rem, 13vw, 5.4rem); padding-bottom: 8vw; }
+    h1 br.m { display: inline; }
+    h1 br.d { display: none; }
+  }
+</style>

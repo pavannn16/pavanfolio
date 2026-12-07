@@ -1,0 +1,100 @@
+---
+import { projects } from '../../data/projects'
+const { thread = 1 } = Astro.props
+// B. Stack, disciplined. Words on the left, pictures stacking on a sticky panel on the right. No frame, no glow: one corner radius, a tinted shadow, depth from scale and shade only.
+// The one idea: a thin thread of the painting runs down the left margin through four small stars, and each star lights as its project takes the screen (progress, not decoration).
+---
+<section class="wb" aria-label="Work" data-thread={thread}>
+  <div class="cols">
+    <div class="texts">
+      <div class="rail" aria-hidden="true"></div>
+      {projects.map(p => (
+        <article class="project">
+          <figure class="pic" style={`--pos:${p.pos}`}><img src={p.pic} alt={p.fig} loading="lazy" decoding="async" /></figure>
+          <div class="body">
+            <p class="meta">{p.domain}<span aria-hidden="true">/</span>{p.year}</p>
+            <h3>{p.title}</h3>
+            <p class="sub">{p.sub}</p>
+            <p class="big"><span class="num">{p.big}</span><span class="lab">{p.bigLabel}</span></p>
+            <p class="desc">{p.desc}</p>
+            <ul class="pts">{p.metrics.map(m => <li>{m}</li>)}</ul>
+            <p class="tags">{p.tags}</p>
+            {p.link && <a class="doi" href={p.link} target="_blank" rel="noopener">{p.badge}</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="panel" aria-hidden="true">
+      <div class="plates">
+        {projects.map(p => <figure class="plate" style={`--pos:${p.pos}`}><img src={p.pic} alt="" loading="eager" decoding="async" /></figure>)}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const mq = matchMedia('(min-width: 861px)')
+  import { buildThread } from '../../scripts/thread'
+  const texts = document.querySelector<HTMLElement>('.wb .texts')!, rail = document.querySelector<HTMLElement>('.wb .rail')!, variant = Number(document.querySelector<HTMLElement>('.wb')!.dataset.thread || 1), blocks = [...document.querySelectorAll<HTMLElement>('.wb .project')], plates = [...document.querySelectorAll<HTMLElement>('.wb .plate')]
+  const panel = document.querySelector<HTMLElement>('.wb .panel')!
+  let ticking = false, visible = false, thr: ReturnType<typeof buildThread> | null = null, built = ''
+  const lit: number[] = []
+  const ensure = () => { const key = `${texts.offsetHeight}|${blocks.map(b => b.offsetTop).join(',')}`; if (mq.matches && key !== built) { built = key; thr = buildThread(rail, variant, blocks.map(b => b.offsetTop + b.offsetHeight / 2), texts.offsetHeight); thr.setActive?.(visible) } }
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v)), ease = (t: number) => t * t * (3 - 2 * t)
+  const update = () => {
+    ticking = false
+    if (!mq.matches) { plates.forEach(p => { p.style.cssText = '' }); blocks.forEach(b => { b.style.opacity = ''; b.style.transform = '' }); return }
+    const vh = innerHeight
+    const e = blocks.map(b => { const r = b.getBoundingClientRect(); return ease(clamp01((vh * 0.92 - (r.top + r.height * 0.2)) / (vh * 0.75))) })
+    const lastB = blocks[blocks.length - 1].getBoundingClientRect().bottom, x = ease(clamp01((vh * 0.8 - lastB) / (vh * 0.55)))
+    plates.forEach((pl, i) => {
+      let depth = 0; for (let j = i + 1; j < plates.length; j++) depth += e[j]
+      const d = Math.min(depth, 3)
+      pl.style.opacity = String(Math.min(1, e[i] * 1.5) * (1 - x))
+      pl.style.transform = `translate3d(0, ${((1 - e[i]) * vh * 0.42 - d * 26 - x * vh * 0.3).toFixed(1)}px, 0) scale(${(1 - d * 0.04).toFixed(4)})`
+      pl.style.filter = depth > 0.01 ? `brightness(${(0.58 + 0.42 * Math.exp(-depth)).toFixed(3)})` : ''
+      pl.style.zIndex = String(i + 1)
+    })
+    blocks.forEach((b, i) => {
+      const r = b.getBoundingClientRect(), c = ease(1 - clamp01(Math.abs(r.top + r.height / 2 - vh / 2) / (vh * 0.55)))
+      b.style.opacity = (0.3 + 0.7 * c).toFixed(3)
+      lit[i] = c
+    })
+    ensure(); const tr = texts.getBoundingClientRect(); thr?.update(clamp01((vh * 0.5 - tr.top) / tr.height), lit)
+  }
+  const request = () => { if (!ticking && visible) { ticking = true; requestAnimationFrame(update) } }
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; thr?.setActive?.(visible); if (visible) request() }, { rootMargin: '20% 0px' }).observe(panel)
+  addEventListener('scroll', request, { passive: true }); addEventListener('resize', request); mq.addEventListener('change', request); document.fonts?.ready.then(() => { built = ''; request() }); update()
+</script>
+<style is:global>
+  .wb-flow { animation: wbflow 5s linear infinite; } @keyframes wbflow { to { stroke-dashoffset: -50; } }
+</style>
+<style>
+  .wb { max-width: 84rem; margin: 0 auto; padding: 0 var(--gutter) 6rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .panel { display: none; }
+  .texts { position: relative; --p: 0; }
+  .project { position: relative; margin-bottom: 5rem; }
+  .pic { margin: 0 0 1.6rem; aspect-ratio: 1; overflow: hidden; border-radius: 16px; } .pic img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block; }
+  .rail { display: none; }
+  .meta { margin: 0; font-size: 0.9rem; color: var(--faint); display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -0.02em; margin: 0.8rem 0 0.4rem; }
+  .sub { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.2rem; color: var(--muted); margin: 0; }
+  .big { display: flex; align-items: baseline; gap: 0.9rem; margin: 1.8rem 0 1.3rem; flex-wrap: wrap; }
+  .num { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(3rem, 6vw, 4.8rem); line-height: 0.9; color: #f4dd96; } .lab { color: var(--muted); font-size: 0.95rem; }
+  .desc { color: var(--muted); max-width: 36rem; margin: 0; line-height: 1.75; }
+  .pts { list-style: none; margin: 1.3rem 0 0; padding: 0; display: grid; gap: 0.5rem; max-width: 36rem; font-size: 0.95rem; }
+  .pts li { padding-left: 1.2rem; position: relative; } .pts li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 0.5rem; height: 1px; background: #f4dd96; opacity: 0.7; }
+  .tags { margin: 1.3rem 0 0; font-size: 0.85rem; color: var(--faint); }
+  .doi { display: inline-block; margin-top: 1.2rem; color: var(--text); font-size: 0.9rem; border-bottom: 1px solid rgba(244, 221, 150, 0.5); padding-bottom: 2px; }
+  @media (min-width: 861px) {
+    .cols { padding-left: 3.4rem; }
+    .project { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; margin-bottom: 0; will-change: opacity; }
+    .project .pic { display: none; }
+    .rail { display: block; position: absolute; left: -4rem; top: 0; width: 64px; height: 100%; pointer-events: none; }
+    .panel { display: block; position: sticky; top: 0; height: 100vh; align-self: start; }
+    .plates { position: absolute; inset: 0; display: grid; place-items: center; }
+    .plate { grid-area: 1 / 1; margin: 0; width: 100%; max-width: 31rem; opacity: 0; transform-origin: 50% 0; will-change: transform, opacity, filter; border-radius: 16px; overflow: hidden; box-shadow: 0 44px 80px -30px rgba(2, 5, 20, 0.9), 0 14px 30px -12px rgba(2, 5, 20, 0.7); }
+    .plate img { display: block; width: 100%; aspect-ratio: 1 / 1.04; object-fit: cover; object-position: var(--pos); }
+  }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>

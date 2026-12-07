@@ -1,0 +1,30 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/dm-serif-display/400.css'
+// Fingertips (fractions of each cut-out): Adam (0.882, 0.181), God (0.003, 0.448). Stage is 100cqw x 56.25cqw.
+// Adam's tip sits at (43, 55.5), God's at (57, 44.5): the gap between them is where the name goes.
+const adam = { w: 56, tx: 0.882, ty: 0.181, ax: 35.5, ay: 61 * 0.5625 }, god = { w: 46, tx: 0.003, ty: 0.448, ax: 64.5, ay: 39 * 0.5625 }
+const at = (o: any, hr: number) => `left:${o.ax - o.tx * o.w}cqw;top:${o.ay - o.ty * o.w * hr}cqw;width:${o.w}cqw`
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Hands</title></head>
+<body><main>
+  <p class="label">Creation of Adam, cut in two: Adam bottom-left, God top-right, the name between the fingertips</p>
+  <div class="stage">
+    <div class="wash"></div>
+    <img class="adam" src="/_preview/options/hands_adam.webp" alt="" style={at(adam, 1021 / 1547)} />
+    <img class="god" src="/_preview/options/hands_god.webp" alt="" style={at(god, 1264 / 1900)} />
+    <p class="name"><span class="p1">pavan</span><span class="p2">chauhan</span></p>
+  </div>
+  <p class="label" style="margin-top:2rem">The two cut-outs alone, on black</p>
+  <div class="pair"><img src="/_preview/options/hands_adam.webp" alt="" /><img src="/_preview/options/hands_god.webp" alt="" /></div>
+</main></body></html>
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2rem var(--gutter) 4rem; }
+  .stage { position: relative; aspect-ratio: 16 / 9; margin-top: 0.8rem; overflow: hidden; container-type: inline-size; background: #010205; border: 1px solid var(--line); }
+  .wash { position: absolute; inset: 0; background: radial-gradient(44% 58% at 50% 50%, rgba(18,34,96,0.5), rgba(4,8,24,0.5) 62%, transparent 86%); }
+  .stage img { position: absolute; display: block; }
+  .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; white-space: nowrap; font-size: 3.3cqw; line-height: 1; color: #fff; text-shadow: 0 0 1cqw #010205, 0 0 2.4cqw #010205; }
+  .p1 { font-family: 'DM Serif Display', serif; } .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+  .pair { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; background: #04060e; padding: 1rem; align-items: center; } .pair img { width: 100%; }
+</style>

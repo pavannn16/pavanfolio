@@ -1,0 +1,46 @@
+---
+import '../styles/global.css'
+import '@fontsource/gloock/400.css'
+
+// Your two picks, plain white, "pavan" bold, no colour accents anywhere.
+const D = (w: number) => `font-family:var(--dot);font-weight:${w}`
+const G = "font-family:'Gloock',serif;letter-spacing:-0.02em"
+const B = (w: number) => `font-family:var(--serif);font-weight:${w};letter-spacing:-0.02em`
+const marks = [
+  { id: '7a', note: 'Doto 900 + Gloock', a: D(900), b: G },
+  { id: '7b', note: 'Gloock + Doto 900 (order swapped: poster serif leads)', a: G, b: D(900) + ';font-size:0.82em' },
+  { id: '10a', note: 'Baskervville 700 + Doto 900', a: B(700), b: D(900) + ';font-size:0.8em;margin-left:0.1em' },
+  { id: '10b', note: 'Baskervville 700 + Doto 600 (lighter dots, quieter)', a: B(700), b: D(600) + ';font-size:0.8em;margin-left:0.1em' },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Wordmark 3</title></head>
+<body>
+<main>
+  <p class="label">Name wordmark · plain white · no gradients or colour accents</p>
+  {marks.map(m => (
+    <article>
+      <header><b>{m.id}</b><span class="note">{m.note}</span></header>
+      <div class="row">
+        <p class="big"><span style={m.a}>pavan</span><span style={m.b}>chauhan</span></p>
+        <p class="nav"><span style={m.a}>pavan</span><span style={m.b}>chauhan</span></p>
+        <p class="onart"><span style={m.a}>pavan</span><span style={m.b}>chauhan</span></p>
+      </div>
+    </article>
+  ))}
+</main>
+</body></html>
+
+<style>
+  main { max-width: 76rem; margin: 0 auto; padding: 3rem var(--gutter) 6rem; }
+  article { border-top: 1px solid var(--line); padding: 1.6rem 0 2rem; margin-top: 1.2rem; }
+  header { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; margin-bottom: 0.9rem; }
+  header b { font-family: var(--mono); font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 3rem; }
+  p { color: var(--text); display: flex; align-items: baseline; white-space: nowrap; line-height: 1; }
+  .big { font-size: clamp(3rem, 7vw, 5.4rem); }
+  .nav { font-size: 1.6rem; }
+  .onart { font-size: 2rem; padding: 1rem 1.4rem; border-radius: 4px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, #03040a, #0b2a6e 55%, #1c4d8f); }
+</style>

@@ -1,0 +1,112 @@
+---
+import '../styles/global.css'
+
+// Grouped by what each picture could say about the person behind the name, not by how it looks.
+const suns = [
+  { g: 'A model that predicts', items: [
+    { k: 'sun1', t: 'The dragon sun', a: 'Apian, Astronomicum Caesareum, 1540', m: 'A paper instrument for predicting eclipses. The dragon is the fear of the eclipse; the wheel is the calculation that makes it predictable. Your own line, "models that run fast enough to matter", is this: knowing the eclipse before it happens.' },
+    { k: 'sun3', t: 'The sun face wheel', a: 'Apian, 1540', m: 'The sun in the middle of a calculating machine. The most literal picture of a model: a number wheel with light at its centre.' },
+    { k: 'm_copernicus', t: 'The page where the sun moves to the centre', a: 'Nicolaus Copernicus, De revolutionibus, manuscript, c. 1543', m: 'Hand-drawn rings, with the sun in the middle. The moment one model was replaced by a better one. For anyone who builds models, the picture of "every model is wrong until a better one arrives".' },
+    { k: 'm_cellarius', t: 'The Copernican system in colour', a: 'Andreas Cellarius, Harmonia Macrocosmica, 1660', m: 'The same idea as an engraved and painted atlas plate, with the sun’s face and its orbits.' },
+  ]},
+  { g: 'Looking carefully', items: [
+    { k: 'm_galileo', t: 'Galileo’s sunspots', a: 'Galileo Galilei, sunspot drawing, 1612', m: 'A perfect circle on paper and ink spots, drawn from what he actually saw, day after day. Data before the model. Quiet, and the cleanest true circle in this set.' },
+  ]},
+  { g: 'Making the world visible to everyone', items: [
+    { k: 'm_plato', t: 'The cave and the sun', a: 'Jan Saenredam, after Cornelis van Haarlem, Plato’s Cave, 1604', m: 'In Plato’s Republic the sun is what lets eyes see and things be seen. You told me accessibility is part of why you build; this is the oldest picture of light as access. It is a scene, not a disc, so it would be a cropped patch rather than a circle.' },
+  ]},
+  { g: 'Your name and where it comes from', items: [
+    { k: 'm_konark', t: 'The wheel of the sun chariot', a: 'Konark Sun Temple, Odisha, 13th century (photograph)', m: 'The carved wheels of Surya’s chariot are also sundials, accurate to the minute: time-telling machines in stone. A Sanskrit-world sun, if "Pavan" (wind) matters to you as a link. It is a photograph of stone, so it reads as a relief rather than a drawing.' },
+  ]},
+  { g: 'Your hero’s own painter', items: [
+    { k: 'sun7', t: 'Van Gogh’s sun', a: 'Sower with Setting Sun, 1888', m: 'He called the sower and the sheaf symbols of the eternal. The sun here is the one that precedes the night sky of your hero.' },
+    { k: 'sun8', t: 'Munch’s Sun', a: 'Edvard Munch, 1911', m: 'The brightest of the paintings: a disc that throws rays over a fjord at dawn.' },
+  ]},
+]
+
+const angels = [
+  { n: 1, t: 'Dürer’s two angels hold the cloth', a: 'Albrecht Dürer, The Sudarium Held by Two Angels, engraving, 1513', k: 'm_durer', name: true, m: 'Two flying angels hold a cloth between them: the cloth that took the imprint of a face, the "true image" (vera icon). Museum notes say the face resembles Dürer himself. Your name logo takes the face’s place: a portfolio as the true image of a person. This is the closest to what you asked for, because the cloth is the space between them.' },
+  { n: 2, t: 'The hands (Creation of Adam)', a: 'Michelangelo, Sistine Chapel ceiling, 1512', k: 'm_sistine', name: true, m: 'The gap between the two fingers is the most famous empty space in painting, and your name would live in it. Not angels (God is carried by them), but you tied this one to accessibility yourself: reaching toward someone.' },
+  { n: 3, t: 'Fra Angelico’s two who reach out', a: 'Last Judgment, c. 1431', k: 'fa_blue', k2: 'fa_orange', m: 'Two angels with their arms stretched toward other people, in ultramarine and saffron. They reach in different directions, so it works as two flanking figures, and the blue is the hero’s blue.' },
+  { n: 4, t: 'Gabriel and Mary', a: 'Leonardo da Vinci, Annunciation, c. 1472', k: 'm_leonardo', m: 'The angel kneels toward the woman across an open space, hand raised. The announcement is the moment a message is delivered. Only one is an angel, though.' },
+  { n: 5, t: 'The angels at the Baptism', a: 'Verrocchio and Leonardo, Baptism of Christ, c. 1475', k: 'm_verrocchio', m: 'Two young angels leaning their heads together; the left one is traditionally given to the young Leonardo. Tender and very human, but side by side, not reaching.' },
+  { n: 6, t: 'Burne-Jones’s Ministering Angels', a: 'Edward Burne-Jones and John Henry Dearle, tapestry, 1894', k: 'm_burnejones', m: 'Two tall angels in red-gold robes standing together on a flowered ground. Calm and symmetrical, easy to place on either side of the name, though they stand rather than reach.' },
+]
+
+const things = [
+  { n: 'a', t: 'The wind', a: 'Michael Maier, Atalanta Fugiens, 1617 (emblem 1: "the wind carried it in its belly"); Westenwind, Dutch print', k: 'm_boreas', k2: 'm_westwind', m: '"Pavan" is wind. Both are old pictures of the wind as a person blowing: an alchemical emblem and a winged figure on clouds. Wind and angels have the same word in some languages (pneuma: breath, spirit, wind). My favourite: your own name as a figure.' },
+  { n: 'b', t: 'The comet', a: 'Comet of 1577 (woodcut, Zürich); six-tailed comet of 1744', k: 'm_comet1577', k2: 'm_comet6', m: 'Comets were omens until someone computed their return (Halley, 1705). That is the whole story of prediction beating fear, and it echoes the dragon sun.' },
+  { n: 'c', t: 'The instruments', a: 'Armillary sphere, 18th c.; Dürer, Melencolia I, 1514', k: 'm_armillary', k2: 'm_melencolia', m: 'The armillary sphere is a model of the heavens you could hold. Dürer’s Melencolia is the figure surrounded by tools and an unsolved problem, chin on her hand. Both are portraits of a thinker at work.' },
+  { n: 'd', t: 'Kepler’s cosmic cup', a: 'Johannes Kepler, Mysterium Cosmographicum, 1596', k: 'm_kepler', m: 'His first model of the orbits as nested geometric solids. Beautiful, and wrong, and the wrongness is what led him to the true laws. A model that was worth building.' },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Options 2</title></head>
+<body>
+<main>
+  <p class="label">Loading screen, round 2: chosen for what they could mean</p>
+
+  <h2>The sun</h2>
+  {suns.map(g => (
+    <section>
+      <h3>{g.g}</h3>
+      <div class="suns">
+        {g.items.map(s => (
+          <figure>
+            <div class="disc"><img src={`/_preview/options/${s.k}.webp`} alt="" /></div>
+            <figcaption><b>{s.t}</b><span class="a">{s.a}</span><span class="m">{s.m}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <h2>Two figures with your name between them</h2>
+  <div class="wide">
+    {angels.map(g => (
+      <figure>
+        <div class="stage">
+          <img src={`/_preview/options/${g.k}.webp`} alt="" />
+          {g.k2 && <img src={`/_preview/options/${g.k2}.webp`} alt="" />}
+          {g.name && <p class="name"><span class="p1">pavan</span><span class="p2">chauhan</span></p>}
+        </div>
+        <figcaption><b>{g.n}. {g.t}</b><span class="a">{g.a}</span><span class="m">{g.m}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <h2>Two more things around the name</h2>
+  <div class="wide">
+    {things.map(g => (
+      <figure>
+        <div class="stage">
+          <img src={`/_preview/options/${g.k}.webp`} alt="" />
+          {g.k2 && <img src={`/_preview/options/${g.k2}.webp`} alt="" />}
+        </div>
+        <figcaption><b>{g.n}. {g.t}</b><span class="a">{g.a}</span><span class="m">{g.m}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2.2rem var(--gutter) 6rem; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; margin: 3rem 0 0.8rem; color: var(--text); }
+  h3 { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #f4dd96; margin: 1.8rem 0 1rem; }
+  .suns { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 2.2rem 1.6rem; }
+  .wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 2.6rem 2rem; }
+  figure { margin: 0; }
+  .disc { aspect-ratio: 1; background: radial-gradient(ellipse at 50% 45%, #0a0f22, #010204 75%); display: grid; place-items: center; }
+  .disc img { width: 100%; display: block; }
+  .stage { position: relative; display: flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 18rem; padding: 1rem; background: radial-gradient(ellipse at 50% 45%, #0a0f22, #010204 80%); }
+  .stage img { max-height: 17rem; max-width: 100%; height: auto; width: auto; display: block; }
+  .stage img + img { max-width: 48%; }
+  .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; white-space: nowrap; font-size: 1.5rem; line-height: 1; text-shadow: 0 0 0.6rem #000, 0 0 1.4rem #000; color: #fff; }
+  .p1 { font-family: 'DM Serif Display', serif; }
+  .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+  figcaption { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
+  figcaption b { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+  .a { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--muted); }
+  .m { font-size: 0.86rem; line-height: 1.5; color: #b9bfd0; }
+</style>

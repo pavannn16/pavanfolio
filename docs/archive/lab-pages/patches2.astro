@@ -1,0 +1,50 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/dm-serif-display/400.css'
+
+// One theme, "heaven's night sky": seven patches in three sizes, two big, two medium, three small.
+const set = [
+  { k: 'dore', x: 79, y: 31, s: 17, r: 4 },          // the Empyrean of angels (big)
+  { k: 'rose', x: 19, y: 67, s: 14.5, r: -5 },        // rose window (big)
+  { k: 'flammarion', x: 68, y: 81, s: 10.5, r: -3 },  // heaven's shell with its stars (medium)
+  { k: 'rhone', x: 14, y: 22, s: 9, r: 7 },           // Van Gogh's stars (medium)
+  { k: 'tarot', x: 91, y: 69, s: 5.4, r: -6 },        // The Star (small)
+  { k: 'galileo', x: 42, y: 15, s: 5, r: 9 },         // the moon, drawn (small)
+  { k: 'putti', x: 36, y: 86, s: 5.6, r: -7 },        // two cherubs (small)
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Patches 2</title></head>
+<body>
+<main>
+  {['g', 'n'].map(tag => (
+    <section>
+      <p class="label">{tag === 'g' ? 'A · one night palette across all seven (each keeps a little of its own colour)' : 'B · natural colours'}</p>
+      <div class="stage">
+        <div class="halo"></div>
+        {set.map(m => (
+          <img class="p" src={`/_preview/patches2/${m.k}-${tag}.webp`} alt="" style={`left:${m.x}%;top:${m.y}%;width:${m.s}cqw;--r:${m.r}deg`} />
+        ))}
+        <div class="core"><i></i></div>
+        <p class="name"><span class="p1">pavan</span><span class="p2">chauhan</span></p>
+      </div>
+    </section>
+  ))}
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2rem var(--gutter) 4rem; }
+  section { margin-bottom: 2rem; }
+  .stage { position: relative; aspect-ratio: 16 / 9; margin-top: 0.8rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; container-type: inline-size;
+    background: radial-gradient(60% 80% at 50% 50%, #070b1c, #020307 70%); }
+  .halo { position: absolute; inset: 0; background: radial-gradient(26% 38% at 50% 50%, rgba(244,221,150,0.13), transparent 70%); }
+  .p { position: absolute; transform: translate(-50%, -50%) rotate(var(--r)); aspect-ratio: 1; filter: drop-shadow(0 0 1.6cqw rgba(244,221,150,0.2)); }
+  .core { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .core i { position: absolute; left: -9cqw; top: -0.07cqw; width: 18cqw; height: 0.14cqw; background: linear-gradient(90deg, transparent, rgba(244,221,150,0.8), transparent); border-radius: 50%; }
+  .core::before { content: ''; position: absolute; left: -0.07cqw; top: -9cqw; width: 0.14cqw; height: 18cqw; background: linear-gradient(180deg, transparent, rgba(244,221,150,0.8), transparent); }
+  .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; white-space: nowrap; font-size: 5.4cqw; line-height: 1; text-shadow: 0 0 2cqw #020307, 0 0 4cqw #020307; }
+  .p1 { font-family: 'DM Serif Display', serif; letter-spacing: -0.01em; }
+  .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+</style>

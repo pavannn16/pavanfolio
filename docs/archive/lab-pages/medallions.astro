@@ -1,0 +1,58 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/dm-serif-display/400.css'
+import meta from '../data/medallions.json'
+
+// Candidate "stars" for the intro: gothic, angelic and Van Gogh artifacts as round medallions around the name.
+const keys = Object.keys(meta) as (keyof typeof meta)[]
+// A first composition: the name at the centre, two rings of medallions around it, a star at the very centre.
+const ring = [
+  { k: 'rose', a: -90, r: 33, s: 11 }, { k: 'dore', a: -38, r: 36, s: 9 }, { k: 'rhone', a: 14, r: 33, s: 8.5 }, { k: 'gabriel', a: 58, r: 35, s: 8 },
+  { k: 'roundel', a: 108, r: 33, s: 10 }, { k: 'redon', a: 154, r: 36, s: 8 }, { k: 'almond', a: 200, r: 33, s: 8.5 }, { k: 'angelico', a: 246, r: 35, s: 7.5 },
+  { k: 'irises', a: -64, r: 17, s: 5.2 }, { k: 'cleveland', a: 36, r: 17, s: 5 }, { k: 'cafe', a: 144, r: 17, s: 5 }, { k: 'durer', a: 216, r: 17, s: 5.2 },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Medallions</title></head>
+<body>
+<main>
+  <p class="label">Intro, concept: the name among stars made of gothic, angelic and Van Gogh artifacts</p>
+
+  <div class="stage">
+    <div class="halo"></div>
+    {ring.map(m => (
+      <figure class="med" style={`--a:${m.a}deg;--r:${m.r};--s:${m.s}`}><img src={`/_preview/medallions/${m.k}.webp`} alt="" /></figure>
+    ))}
+    <div class="core"><i></i></div>
+    <p class="name"><span class="p1">pavan</span><span class="p2">chauhan</span></p>
+  </div>
+
+  <p class="label" style="margin-top:2.4rem">All fourteen candidates</p>
+  <div class="grid">
+    {keys.map(k => (<figure><div class="m"><img src={`/_preview/medallions/${k}.webp`} alt="" /></div><figcaption>{meta[k]}</figcaption></figure>))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2.2rem var(--gutter) 5rem; }
+  .stage { position: relative; aspect-ratio: 16 / 9; margin-top: 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; container-type: inline-size;
+    background: radial-gradient(60% 80% at 50% 50%, #070b1c, #020307 70%); }
+  .halo { position: absolute; inset: 0; background: radial-gradient(28% 40% at 50% 50%, rgba(244,221,150,0.16), transparent 70%); }
+  .med { position: absolute; left: 50%; top: 50%; margin: 0; width: calc(var(--s) * 1cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * var(--r) * 1cqw * 1), calc(sin(var(--a)) * var(--r) * 0.56cqw));
+    box-shadow: 0 0 0 1px rgba(244,221,150,0.55), 0 0 2.2cqw rgba(244,221,150,0.25); }
+  .med img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.85) contrast(1.05); }
+  .core { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .core i { position: absolute; left: -9cqw; top: -0.08cqw; width: 18cqw; height: 0.16cqw; background: linear-gradient(90deg, transparent, rgba(244,221,150,0.9), transparent); border-radius: 50%; }
+  .core::before { content: ''; position: absolute; left: -0.08cqw; top: -9cqw; width: 0.16cqw; height: 18cqw; background: linear-gradient(180deg, transparent, rgba(244,221,150,0.9), transparent); }
+  .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; white-space: nowrap; font-size: 5.4cqw; line-height: 1; text-shadow: 0 0 2cqw #020307, 0 0 4cqw #020307; }
+  .p1 { font-family: 'DM Serif Display', serif; letter-spacing: -0.01em; }
+  .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1.4rem; margin-top: 1rem; }
+  .grid figure { margin: 0; }
+  .m { aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(244,221,150,0.5); }
+  .m img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  figcaption { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); margin-top: 0.7rem; text-align: center; }
+</style>

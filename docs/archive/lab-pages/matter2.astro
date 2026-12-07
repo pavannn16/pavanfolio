@@ -1,0 +1,58 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/im-fell-dw-pica/400-italic.css'
+import '@fontsource/im-fell-double-pica/400-italic.css'
+import '@fontsource/im-fell-french-canon/400-italic.css'
+import '@fontsource/cinzel-decorative/700.css'
+import '@fontsource/unifrakturmaguntia/400.css'
+import '@fontsource/almendra/700-italic.css'
+import '@fontsource/dm-serif-display/400-italic.css'
+import '@fontsource/rosarivo/400-italic.css'
+import '@fontsource/abril-fatface/400.css'
+import '@fontsource-variable/fraunces/full-italic.css'
+import '@fontsource-variable/bodoni-moda/wght-italic.css'
+
+// Artistic display voices for the last word. Moon-gold, same size and place as the hero.
+const gold = 'color:#f4dd96;'
+const opts = [
+  { id: 'A', note: 'IM Fell English Italic · 17th-century printing type, inky, with swash ligatures', t: 'matter.', css: "font-family:'IM Fell English';font-style:italic;font-size:1.12em;" },
+  { id: 'B', note: 'IM Fell DW Pica Italic · rougher, more hand-cut', t: 'matter.', css: "font-family:'IM Fell DW Pica';font-style:italic;font-size:1.12em;" },
+  { id: 'C', note: 'IM Fell Double Pica Italic · larger, more graceful', t: 'matter.', css: "font-family:'IM Fell Double Pica';font-style:italic;font-size:1.12em;" },
+  { id: 'D', note: 'IM Fell French Canon Italic · the most calligraphic of the Fell types', t: 'matter.', css: "font-family:'IM Fell French Canon';font-style:italic;font-size:1.12em;" },
+  { id: 'E', note: 'Cinzel Decorative · Roman inscription capitals with flourishes', t: 'Matter.', css: "font-family:'Cinzel Decorative';font-weight:700;font-size:0.82em;letter-spacing:0.02em;" },
+  { id: 'F', note: 'Almendra Bold Italic · calligraphic, uncial-flavoured, medieval', t: 'matter.', css: "font-family:'Almendra';font-style:italic;font-weight:700;font-size:1.08em;" },
+  { id: 'G', note: 'UnifrakturMaguntia · true blackletter, the gothic voice', t: 'matter.', css: "font-family:'UnifrakturMaguntia';font-size:1.1em;" },
+  { id: 'H', note: 'DM Serif Display Italic · high-contrast, sharp, fashionable', t: 'matter.', css: "font-family:'DM Serif Display';font-style:italic;" },
+  { id: 'I', note: 'Fraunces Black soft italic, optical size 144 · fat, wonky, painterly', t: 'matter.', css: "font-family:'Fraunces Variable';font-style:italic;font-weight:800;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;" },
+  { id: 'J', note: 'Bodoni Moda Black Italic · fat-face drama', t: 'matter.', css: "font-family:'Bodoni Moda Variable';font-style:italic;font-weight:800;" },
+  { id: 'K', note: 'Abril Fatface · poster fat face, upright', t: 'matter.', css: "font-family:'Abril Fatface';font-size:0.96em;" },
+  { id: 'L', note: 'Rosarivo Italic · delicate, old-style, calligraphic hairlines', t: 'matter.', css: "font-family:'Rosarivo';font-style:italic;font-size:1.14em;" },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Matter 2</title></head>
+<body>
+<main>
+  <p class="label">The last word, artistic voices · over the real painting · moon-gold</p>
+  <div class="grid">
+    {opts.map(o => (
+      <figure>
+        <div class="stage"><h2>I build models<br />that run fast<br />enough to<br /><span style={o.css + gold}>{o.t}</span></h2></div>
+        <figcaption><b>{o.id}</b> {o.note}</figcaption>
+      </figure>
+    ))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 90rem; margin: 0 auto; padding: 2.5rem var(--gutter) 5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 1.6rem; margin-top: 1.4rem; }
+  figure { margin: 0; }
+  .stage { position: relative; height: 21rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center;
+    background: linear-gradient(90deg, rgba(2,3,7,0.5), rgba(2,3,7,0.08) 70%), url('/art/starry-night.webp') 30% 62% / 210% auto; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 3rem; line-height: 1.04; letter-spacing: -0.03em; padding: 0 1.6rem; text-shadow: 0 0 22px rgba(2,3,20,0.55); }
+  figcaption { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-top: 0.7rem; }
+  figcaption b { color: var(--text); margin-right: 0.5em; }
+</style>

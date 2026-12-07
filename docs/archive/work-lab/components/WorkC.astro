@@ -1,0 +1,52 @@
+---
+import { projects } from '../../data/projects'
+// C. Sky bands. Each project is a full-width band: the picture bleeds to one screen edge with no frame, the words take the other half, and the page behind is a very dark wash of a different part of
+// the hero painting for each project (swirl, moon, star, village). It cross-fades as you move from one project to the next; that fade is the only motion, and it carries the hero's night through the section.
+---
+<section class="wc" aria-label="Work">
+  <div class="sky" aria-hidden="true">{projects.map((p, i) => <i class:list={[{ on: i === 0 }]} style={`--at:${p.focus}`}></i>)}</div>
+  {projects.map((p, i) => (
+    <article class:list={['band', { flip: i % 2 === 1 }]} data-i={i}>
+      <div class="text">
+        <p class="meta">{p.domain}<span aria-hidden="true">/</span>{p.year}</p>
+        <h3>{p.title}</h3>
+        <p class="sub">{p.sub}</p>
+        <p class="big"><span class="num">{p.big}</span><span class="lab">{p.bigLabel}</span></p>
+        <p class="desc">{p.desc}</p>
+        <ul class="pts">{p.metrics.map(m => <li>{m}</li>)}</ul>
+        <p class="tags">{p.tags}</p>
+        {p.link && <a class="doi" href={p.link} target="_blank" rel="noopener">{p.badge}</a>}
+      </div>
+      <figure class="pic" style={`--pos:${p.pos}`}><img src={p.pic} alt={p.fig} loading="lazy" decoding="async" /></figure>
+    </article>
+  ))}
+</section>
+<script>
+  const layers = [...document.querySelectorAll<HTMLElement>('.wc .sky i')], bands = [...document.querySelectorAll<HTMLElement>('.wc .band')]
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { const i = Number((e.target as HTMLElement).dataset.i); layers.forEach((l, k) => l.classList.toggle('on', k === i)) } }), { rootMargin: '-45% 0px -45% 0px' })
+  bands.forEach(b => io.observe(b))
+</script>
+<style>
+  .wc { position: relative; }
+  .sky { position: sticky; top: 0; height: 100vh; margin-bottom: -100vh; z-index: 0; pointer-events: none; }
+  .sky i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease;
+    background: linear-gradient(rgba(3, 5, 13, 0.80), rgba(3, 5, 13, 0.88)), url(/art/starry-night.webp) var(--at) / 230% auto; }
+  .sky i.on { opacity: 1; }
+  .band { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .text { padding: 6rem clamp(2rem, 5vw, 5rem) 6rem max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter))); max-width: 44rem; justify-self: end; }
+  .flip .text { order: 2; padding: 6rem max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter))) 6rem clamp(2rem, 5vw, 5rem); justify-self: start; }
+  .pic { margin: 0; height: min(84vh, 52rem); overflow: hidden; align-self: center; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block; }
+  .meta { margin: 0; font-size: 0.9rem; color: var(--muted); display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 5.4vw, 4.8rem); line-height: 0.98; letter-spacing: -0.025em; margin: 0.8rem 0 0.4rem; }
+  .sub { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.2rem; color: var(--muted); margin: 0; }
+  .big { display: flex; align-items: baseline; gap: 0.9rem; margin: 1.8rem 0 1.3rem; flex-wrap: wrap; }
+  .num { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(3rem, 6vw, 4.8rem); line-height: 0.9; color: #f4dd96; } .lab { color: var(--muted); font-size: 0.95rem; }
+  .desc { color: var(--muted); margin: 0; line-height: 1.75; max-width: 34rem; }
+  .pts { list-style: none; margin: 1.3rem 0 0; padding: 0; display: grid; gap: 0.5rem; max-width: 34rem; font-size: 0.95rem; }
+  .pts li { padding-left: 1.2rem; position: relative; } .pts li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 0.5rem; height: 1px; background: #f4dd96; opacity: 0.7; }
+  .tags { margin: 1.3rem 0 0; font-size: 0.85rem; color: var(--faint); }
+  .doi { display: inline-block; margin-top: 1.2rem; color: var(--text); font-size: 0.9rem; border-bottom: 1px solid rgba(244, 221, 150, 0.5); padding-bottom: 2px; }
+  @media (max-width: 860px) { .sky { display: none; } .band { grid-template-columns: 1fr; min-height: 0; } .text, .flip .text { order: 2; padding: 2.2rem var(--gutter) 5rem; justify-self: stretch; max-width: none; } .pic { height: 24rem; order: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sky i { transition: none; } }
+</style>

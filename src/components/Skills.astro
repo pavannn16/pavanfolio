@@ -1,0 +1,45 @@
+---
+import SectionHead from './SectionHead.astro'
+import { groups } from '../data/skills'
+// Skills, in the system the other sections set. Not logos, bars or chips: the toolkit set as text at the scale of the page, a row for each part of the work, with the name of the part on the left.
+// The tools come up word by word as each row passes the middle of the screen, so the page is read the way it is scrolled.
+---
+<section id="skills" class="sk" aria-labelledby="skills-title">
+  <SectionHead id="skills-title" title="Skills" sub="Tools for research that <em>ships.</em>" lede="What I reach for, and how it is checked." />
+  <ul class="rows">
+    {groups.map(g => (
+      <li class="row">
+        <i class="rule" aria-hidden="true"></i>
+        <div class="who"><h3>{g.name}</h3><p>{g.note}</p></div>
+        <p class="tools">{g.items.map((t, i) => <><span class="w" set:html={t.replace(/(\w+-\w+)/g, '<span class="nb">$1</span>')} />{i < g.items.length - 1 && <span class="sep" aria-hidden="true"> / </span>}</>)}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '../scripts/motion'
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.utils.toArray<HTMLElement>('.sk .row').forEach((r) => {
+      const rule = r.querySelector('.rule'), who = r.querySelector('.who'), ws = r.querySelectorAll('.w, .sep')
+      gsap.set(rule, { scaleX: 0, transformOrigin: 'left' })
+      gsap.to(rule, { scaleX: 1, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: r, start: 'top 88%', once: true } })
+      gsap.from(who, { opacity: 0, y: 14, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: r, start: 'top 85%', once: true } })
+      // the tools take the light one after another as the row climbs through the middle of the screen
+      gsap.fromTo(ws, { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: r, start: 'top 80%', end: 'bottom 50%', scrub: 0.6 } })
+    })
+  })
+</script>
+
+<style>
+  .sk { position: relative; z-index: 1; padding: 0 var(--gutter) clamp(5rem, 10vw, 9rem); max-width: 84rem; margin: 0 auto; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { position: relative; display: grid; grid-template-columns: minmax(0, 0.3fr) minmax(0, 0.7fr); column-gap: clamp(2rem, 5vw, 5rem); padding: clamp(2rem, 4vw, 3.2rem) 0; }
+  .rule { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255, 255, 255, 0.1); }
+  .who h3 { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
+  .who p { margin: 0.55rem 0 0; font-size: 0.92rem; color: var(--faint); }
+  .tools { margin: 0; font-family: 'DM Serif Display', var(--serif); font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.3; letter-spacing: -0.015em; color: var(--text); text-wrap: pretty; }
+  .sep { color: #f4dd96; }
+  .tools :global(.nb) { white-space: nowrap; }   /* a hyphenated tool never breaks across lines */
+  @media (max-width: 860px) { .row { grid-template-columns: 1fr; row-gap: 1rem; } }
+</style>

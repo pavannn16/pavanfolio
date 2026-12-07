@@ -1,0 +1,47 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/dm-serif-display/400.css'
+
+// Natural colours, on black. Arranged as a ring around the name; the painting's own moon sits where it will be in the hero,
+// because it is the one piece that stays: everything else dissolves, and the sky grows from it.
+// x, y: centre in % of the stage; s: width in container units; r: tilt
+const ring = [
+  { k: 'rose', x: 15, y: 52, s: 16, r: -4 },        // left, big
+  { k: 'dore', x: 85, y: 62, s: 15, r: 3 },          // right, big (the one monochrome: a cream engraving among colour)
+  { k: 'nativity', x: 29, y: 18, s: 11.5, r: -5 },   // upper left, medium
+  { k: 'putti', x: 51, y: 11, s: 8.5, r: 2 },        // top, small
+  { k: 'vgstar', x: 71, y: 86, s: 10, r: 6 },        // lower right, medium: Van Gogh's own star
+  { k: 'angelico', x: 42, y: 89, s: 8, r: 4 },       // bottom, small
+  { k: 'astrolabe', x: 19, y: 83, s: 9.5, r: -8 },   // lower left, medium
+  { k: 'moon', x: 87, y: 17, s: 13.5, r: 0, moon: true }, // the hero's moon, exactly where the painting puts it
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Patches 4</title></head>
+<body>
+<main>
+  <p class="label">Intro concept v4: natural colours on black, a ring around the name, the painting's moon as the keystone</p>
+  <div class="stage">
+    <div class="wash"></div>
+    <img class="rose" src="/_preview/patches3/sunrose.webp" alt="" />
+    {ring.map(m => (
+      <img class={`p ${m.moon ? 'moon' : ''}`} src={`/_preview/patches4/${m.k}.webp`} alt="" style={`left:${m.x}%;top:${m.y}%;width:${m.s}cqw;--r:${m.r}deg`} />
+    ))}
+    <p class="name"><span class="p1">pavan</span><span class="p2">chauhan</span></p>
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2rem var(--gutter) 4rem; }
+  .stage { position: relative; aspect-ratio: 16 / 9; margin-top: 0.8rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; container-type: inline-size; background: #010205; }
+  /* black that deepens to the edges, with only a breath of ultramarine at the centre: nothing here is white */
+  .wash { position: absolute; inset: 0; background: radial-gradient(46% 62% at 50% 50%, rgba(18,34,96,0.42), rgba(4,8,24,0.5) 60%, transparent 85%); }
+  .rose { position: absolute; left: 50%; top: 50%; width: 27cqw; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0.66; mix-blend-mode: screen; }
+  .p { position: absolute; transform: translate(-50%, -50%) rotate(var(--r)); aspect-ratio: 1; filter: drop-shadow(0 0 1.4cqw rgba(40,70,170,0.28)); }
+  .p.moon { filter: drop-shadow(0 0 2.4cqw rgba(244,214,120,0.35)); }
+  .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; white-space: nowrap; font-size: 5.4cqw; line-height: 1; text-shadow: 0 0 1.4cqw #010205, 0 0 3.2cqw #010205, 0 0 5cqw rgba(1,2,5,0.9); }
+  .p1 { font-family: 'DM Serif Display', serif; letter-spacing: -0.01em; }
+  .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+</style>

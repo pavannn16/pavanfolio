@@ -1,0 +1,53 @@
+---
+import '../styles/global.css'
+import '@fontsource-variable/fraunces/index.css'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource-variable/playfair-display/index.css'
+import '@fontsource-variable/playfair-display/wght-italic.css'
+import '@fontsource-variable/bodoni-moda/index.css'
+import '@fontsource-variable/bodoni-moda/wght-italic.css'
+import '@fontsource-variable/cormorant/index.css'
+import '@fontsource-variable/cormorant/wght-italic.css'
+import '@fontsource/spectral/300-italic.css'
+import '@fontsource/gloock/400.css'
+import '@fontsource/young-serif/400.css'
+
+// The last word of the headline, in the painting's own world. Same line, same size, over the real painting.
+const gold = 'color:#f4dd96'
+const opts = [
+  { id: 'A', note: 'Baskervville italic · moon-gold', css: `font-family:var(--serif);font-style:italic;${gold}` },
+  { id: 'B', note: 'Fraunces soft italic · moon-gold. Warm, a little irregular, brushy.', css: `font-family:'Fraunces Variable',serif;font-style:italic;font-weight:300;font-variation-settings:'SOFT' 100,'WONK' 1;${gold}` },
+  { id: 'C', note: 'Playfair italic · moon-gold. Sharp, flagged ascenders.', css: `font-family:'Playfair Display Variable',serif;font-style:italic;${gold}` },
+  { id: 'D', note: 'Bodoni Moda italic · moon-gold. Fashion-plate hairlines.', css: `font-family:'Bodoni Moda Variable',serif;font-style:italic;${gold}` },
+  { id: 'E', note: 'Cormorant italic · moon-gold. Delicate, calligraphic.', css: `font-family:'Cormorant Variable',serif;font-style:italic;font-weight:500;font-size:1.12em;${gold}` },
+  { id: 'F', note: 'Spectral light italic · moon-gold. Literary, calm.', css: `font-family:'Spectral',serif;font-style:italic;font-weight:300;${gold}` },
+  { id: 'G', note: 'Gloock · moon-gold. Poster serif, upright.', css: `font-family:'Gloock',serif;${gold}` },
+  { id: 'H', note: 'Fraunces soft italic · painting gradient (ice to moon-gold)', css: `font-family:'Fraunces Variable',serif;font-style:italic;font-weight:300;font-variation-settings:'SOFT' 100,'WONK' 1;background:linear-gradient(100deg,#dfe9ff,#f4dd96);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent` },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Matter</title></head>
+<body>
+<main>
+  <p class="label">The last word, over the real painting · same size and place as the hero</p>
+  <div class="grid">
+    {opts.map(o => (
+      <figure>
+        <div class="stage"><h2>I build models<br />that run fast<br />enough to<br /><span style={o.css}>matter.</span></h2></div>
+        <figcaption><b>{o.id}</b> {o.note}</figcaption>
+      </figure>
+    ))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 90rem; margin: 0 auto; padding: 2.5rem var(--gutter) 5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: 1.6rem; margin-top: 1.4rem; }
+  figure { margin: 0; }
+  .stage { position: relative; height: 22rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center;
+    background: linear-gradient(90deg, rgba(2,3,7,0.55), rgba(2,3,7,0.1) 70%), url('/art/starry-night.webp') 30% 62% / 210% auto; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 3.1rem; line-height: 1.02; letter-spacing: -0.03em; padding: 0 1.6rem; text-shadow: 0 0 22px rgba(2,3,20,0.55); }
+  figcaption { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-top: 0.7rem; }
+  figcaption b { color: var(--text); margin-right: 0.5em; }
+</style>

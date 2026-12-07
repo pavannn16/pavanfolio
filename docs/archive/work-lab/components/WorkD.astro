@@ -1,0 +1,63 @@
+---
+import { projects } from '../../data/projects'
+// D. Index with a preview. The four project names stand as a list of large type; the one you point at (or tap) opens its details beneath it while its picture, in a sticky panel on the right,
+// takes over from the last. One idea: the list itself is the navigation; nothing else is on the page.
+---
+<section class="wd" aria-label="Work">
+  <ol class="list">
+    {projects.map((p, i) => (
+      <li class:list={['item', { open: i === 0 }]} data-i={i}>
+        <button type="button" class="top" aria-expanded={i === 0 ? 'true' : 'false'}>
+          <span class="title">{p.title}</span>
+          <span class="when">{p.year}</span>
+        </button>
+        <div class="more"><div class="inner">
+          <figure class="inl" style={`--pos:${p.pos}`}><img src={p.pic} alt={p.fig} loading="lazy" decoding="async" /></figure>
+          <p class="sub">{p.sub}</p>
+          <p class="meta">{p.domain}</p>
+          <p class="big"><span class="num">{p.big}</span><span class="lab">{p.bigLabel}</span></p>
+          <p class="desc">{p.desc}</p>
+          <ul class="pts">{p.metrics.map(m => <li>{m}</li>)}</ul>
+          <p class="tags">{p.tags}</p>
+          {p.link && <a class="doi" href={p.link} target="_blank" rel="noopener">{p.badge}</a>}
+        </div></div>
+      </li>
+    ))}
+  </ol>
+  <div class="view" aria-hidden="true"><div class="frame">{projects.map((p, i) => <img class:list={[{ on: i === 0 }]} src={p.pic} alt="" loading="eager" style={`--pos:${p.pos}`} />)}</div></div>
+</section>
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>('.wd .item')], imgs = [...document.querySelectorAll<HTMLElement>('.wd .view img')]
+  const open = (i: number) => items.forEach((it, k) => { const on = k === i; it.classList.toggle('open', on); it.querySelector('.top')!.setAttribute('aria-expanded', String(on)); imgs[k]?.classList.toggle('on', on) })
+  items.forEach((it, i) => {
+    it.querySelector('.top')!.addEventListener('click', () => open(i))
+    it.querySelector('.top')!.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover) and (min-width: 861px)').matches) open(i) })
+    it.querySelector('.top')!.addEventListener('focus', () => open(i))
+  })
+</script>
+<style>
+  .wd { max-width: 84rem; margin: 0 auto; padding: 0 var(--gutter) 8rem; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); column-gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .list { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  .item { border-top: 1px solid var(--line); } .item:last-child { border-bottom: 1px solid var(--line); }
+  .top { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 1.6rem 0; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; opacity: 0.4; transition: opacity 0.5s var(--ease); }
+  .item.open .top, .top:hover, .top:focus-visible { opacity: 1; } .top:focus-visible { outline: 1px solid rgba(244, 221, 150, 0.6); outline-offset: 4px; }
+  .title { font-family: var(--serif); font-size: clamp(2.4rem, 5.2vw, 4.6rem); line-height: 1; letter-spacing: -0.025em; }
+  .when { font-size: 0.9rem; color: var(--faint); white-space: nowrap; }
+  .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.8s var(--ease); } .item.open .more { grid-template-rows: 1fr; }
+  .inner { overflow: hidden; min-height: 0; opacity: 0; transition: opacity 0.6s var(--ease); } .item.open .inner { opacity: 1; transition-delay: 0.2s; }
+  .inl { display: none; margin: 0 0 1.4rem; aspect-ratio: 1; border-radius: 16px; overflow: hidden; } .inl img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block; }
+  .sub { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.2rem; color: var(--muted); margin: 0; }
+  .meta { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--faint); }
+  .big { display: flex; align-items: baseline; gap: 0.9rem; margin: 1.6rem 0 1.2rem; flex-wrap: wrap; }
+  .num { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(3rem, 5.4vw, 4.4rem); line-height: 0.9; color: #f4dd96; } .lab { color: var(--muted); font-size: 0.95rem; }
+  .desc { color: var(--muted); margin: 0; line-height: 1.75; max-width: 36rem; }
+  .pts { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.5rem; max-width: 36rem; font-size: 0.95rem; }
+  .pts li { padding-left: 1.2rem; position: relative; } .pts li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 0.5rem; height: 1px; background: #f4dd96; opacity: 0.7; }
+  .tags { margin: 1.2rem 0 0; font-size: 0.85rem; color: var(--faint); }
+  .doi { display: inline-block; margin: 1.2rem 0 2rem; color: var(--text); font-size: 0.9rem; border-bottom: 1px solid rgba(244, 221, 150, 0.5); padding-bottom: 2px; }
+  .view { position: sticky; top: 6.5rem; }
+  .frame { position: relative; aspect-ratio: 1 / 1.1; border-radius: 16px; overflow: hidden; box-shadow: 0 44px 80px -30px rgba(2, 5, 20, 0.9); background: #080b16; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); opacity: 0; transform: scale(1.05); transition: opacity 0.9s var(--ease), transform 1.4s var(--ease); } .frame img.on { opacity: 1; transform: scale(1); }
+  @media (max-width: 860px) { .wd { grid-template-columns: 1fr; } .view { display: none; } .inl { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .more, .inner, .frame img { transition: none; } }
+</style>

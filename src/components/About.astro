@@ -1,0 +1,116 @@
+---
+import Pen from './Pen.astro'
+import { titles } from '../data/title-strokes.json'
+// About: the words are from the v1 portfolio (the facts match the current resume). Composition: the title is the architecture. It is set at the scale of the page and he stands in
+// front of it, rising out of cloud; the words sit below in two quiet columns, the facts as hairline rows.
+const title = 'About'
+---
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="wrap grid">
+    <div class="left">
+      <h2 class="title" id="about-title" aria-label={title}><Pen data={titles[title]} uid="t-about" class="pt" /></h2>
+      <p class="tag">Applied research, <em>built to ship.</em></p>
+      <p class="lead">I am a <em class="g">Machine Learning Engineer</em> and applied researcher based in Los Angeles, CA.</p>
+      <p class="body">I specialize in <strong>multimodal deep learning, clinical AI,</strong> and production model deployment: from fine-tuning <em>vision-language models</em> to building machine learning that is efficient, dependable, and <strong>accessible to everyone.</strong></p>
+      <dl class="index">
+        <div><dt>Studying</dt><dd><strong>M.S. in Computer Science,</strong> Cal State LA <span class="m">GPA 4.0</span></dd></div>
+        <div><dt>Published</dt><dd><a href="https://doi.org/10.1007/978-981-96-4536-7_24" target="_blank" rel="noopener">Springer ADCIS 2024</a> <span class="m">and</span> <a href="https://ieeexplore.ieee.org/document/10691115" target="_blank" rel="noopener">IEEE ICDSNS 2024</a></dd></div>
+        <div><dt>Away from it</dt><dd><em>listening to music, swimming,</em> playing soccer, and <em>sketching</em>; I love art in general</dd></div>
+      </dl>
+      <p class="body close">I'm drawn to problems where a well-designed model makes a measurable real-world difference, and <em>that curiosity is what keeps me going.</em></p>
+      <p class="links"><a href="https://linkedin.com/in/pavanchauhan16" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://drive.google.com/file/d/1dexAuieb3iAAC-vVMcXGAGL8cDsScME3/view?usp=sharing" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a><span class="avail">Los Angeles <i>&mdash; open to new roles</i></span></p>
+    </div>
+    <div class="side">
+      <div class="fig">
+        <img src="/art/pavan-cut.webp" alt="Pavan Chauhan" width="1024" height="1536" loading="eager" decoding="async" />
+        <canvas aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, SplitText } from '../scripts/motion'
+  import { createReveal } from '../scripts/reveal'
+  const sec = document.querySelector<HTMLElement>('.about')!
+  const grid = sec.querySelector<HTMLElement>('.grid')!, fig = sec.querySelector<HTMLElement>('.fig')!, can = fig.querySelector('canvas')!
+
+  const mount = (settled: boolean) => {
+    const p = createReveal(can, '/art/pavan-cut.webp', { cutout: true, settled, seed: 1.3 })
+    p?.ready.then(ok => { if (ok) fig.classList.add('gl') })
+    return p
+  }
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const pen = sec.querySelector('.title .pt')
+    ScrollTrigger.create({ trigger: grid, start: 'top 85%', once: true, onEnter: () => pen?.classList.add('written') })
+    // he comes out of the cloud as the page arrives: the scroll position is the emergence
+    const paint = mount(false)
+    const narrow = () => innerWidth <= 860
+    ScrollTrigger.create({ trigger: grid, start: () => narrow() ? fig.getBoundingClientRect().top + scrollY - innerHeight * 0.9 : 'top 70%', end: () => narrow() ? fig.getBoundingClientRect().top + scrollY - innerHeight * 0.2 : 'top 0%', scrub: true, invalidateOnRefresh: true, onUpdate: (st) => paint?.progress(st.progress), onRefresh: (st) => paint?.progress(st.progress) })
+    // the words
+    const lead = sec.querySelector<HTMLElement>('.lead')!
+    const split = new SplitText(lead, { type: 'lines', linesClass: 'ln', mask: 'lines' })
+    const rest = gsap.utils.toArray<HTMLElement>('.about .left > :not(.title):not(.lead)')
+    gsap.set(rest, { opacity: 0, y: 18 }); gsap.set(split.lines, { yPercent: 108 })
+    gsap.timeline({ scrollTrigger: { trigger: grid, start: () => narrow() ? lead.getBoundingClientRect().top + scrollY - innerHeight * 0.88 : 'top 72%', invalidateOnRefresh: true, once: true } })
+      .to(rest[0], { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out' }, 0.3)
+      .to(split.lines, { yPercent: 0, duration: 1.4, stagger: 0.12, ease: 'expo.out' }, 0.45)
+      .to(rest.slice(1), { opacity: 1, y: 0, duration: 1.3, stagger: 0.1, ease: 'expo.out' }, 0.7)
+    return () => { paint?.destroy(); split.revert(); fig.classList.remove('gl') }
+  })
+  gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => {
+    gsap.set('.about .left > *', { opacity: 1, y: 0 })
+    const p = mount(true)
+    return () => p?.destroy()
+  })
+</script>
+
+<style>
+  .about { position: relative; z-index: 1; overflow-x: clip; padding: clamp(6rem, 11vw, 9rem) 0 clamp(5rem, 9vw, 8rem); }
+  .wrap { padding: 0 var(--gutter); max-width: 84rem; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .left { max-width: 40rem; }
+  .left p { margin: 0; }
+  /* the title keeps the scale of the page; it is the section's one big gesture */
+  .title { margin: 0 0 0.6rem -0.06em;
+    font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(5rem, 12vw, 10.5rem); line-height: 0.88; letter-spacing: -0.04em; color: var(--text); }
+  .tag { font-family: var(--serif); font-size: clamp(1.1rem, 2vw, 1.5rem); color: var(--muted); margin-bottom: clamp(2.4rem, 5vw, 4rem) !important; }
+  .left .tag em { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.12em; color: #f4dd96; }
+  /* he stands beside the words, rising out of cloud; the page is the ground */
+  .side { position: sticky; top: 4.5rem; }
+  .fig { position: relative; width: 124%; margin-left: -14%; aspect-ratio: 0.84; pointer-events: none; }
+  .fig img, .fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .fig img { object-fit: contain; object-position: 50% 0; }
+  .fig:not(.gl) img { -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 96%); mask-image: linear-gradient(180deg, #000 60%, transparent 96%); }
+  .fig.gl img { opacity: 0; }
+  .body { font-size: clamp(1rem, 1.3vw, 1.08rem); line-height: 1.9; color: var(--muted); max-width: 36rem; }
+  /* the opening line keeps the wordmark's two voices: DM Serif Display ("pavan") for the sentence, IM Fell English italic ("chauhan") in gold for who I am */
+  .lead { font-family: 'DM Serif Display', var(--serif); font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.14; letter-spacing: -0.015em; color: var(--text); margin-bottom: 1.8rem !important; text-wrap: balance; }
+  .left .lead em { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.06em; color: #f4dd96; line-height: 1; }
+  .left em { font-style: italic; color: var(--text); }
+  .left strong { font-weight: 600; color: var(--text); }
+  .index { margin: 2.2rem 0 1.8rem; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+  .index > div { display: grid; grid-template-columns: 7.6rem 1fr; gap: 1.2rem; padding: 1rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.09); align-items: baseline; }
+  .index dt { font-family: var(--serif); font-style: italic; font-size: 1.02rem; color: var(--faint); }
+  .index dd { margin: 0; font-size: clamp(0.98rem, 1.25vw, 1.05rem); line-height: 1.65; color: var(--muted); }
+  .index .m { color: var(--faint); font-size: 0.92em; margin-left: 0.35em; }
+  .index a, .links a { color: var(--text); border-bottom: 1px solid rgba(244, 221, 150, 0.45); transition: color 0.3s, border-color 0.3s; }
+  .index a:hover, .links a:hover { color: #f4dd96; border-color: #f4dd96; }
+  .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem 2.2rem; margin-top: 2rem !important; font-family: var(--serif); font-style: italic; font-size: 1.15rem; }
+  .links a { padding-bottom: 2px; white-space: nowrap; }
+  .avail { flex-basis: 100%; font-size: 1rem; font-style: normal; color: var(--muted); } .avail i { color: var(--faint); }
+  :global(.about .lead .ln) { display: block; }
+  @media (max-width: 860px) {
+    /* a phone: the title, then him (large, rising), then the words, one column. The left column dissolves so each part can take its own place in the order. */
+    .grid { display: flex; flex-direction: column; gap: 0; }
+    .left { display: contents; }
+    .title { order: 1; } .tag { order: 2; margin-bottom: 0.4rem !important; }
+    .side { order: 3; position: relative; top: 0; width: min(100%, 25rem); margin: 0 auto -1.2rem; }
+    .fig { width: 112%; margin-left: -6%; }
+    .lead, .body, .index, .links { order: 4; }
+    .lead { margin-top: 1.4rem; } .body { max-width: none; }
+    .index > div { grid-template-columns: 6.2rem 1fr; gap: 0.9rem; }
+    .links { gap: 0.8rem 1.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .left > * { opacity: 1 !important; transform: none !important; } }
+</style>

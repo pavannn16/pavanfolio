@@ -1,0 +1,61 @@
+---
+import '../styles/global.css'
+import '@fontsource-variable/playfair-display/index.css'
+import '@fontsource-variable/playfair-display/wght-italic.css'
+import '@fontsource-variable/bodoni-moda/index.css'
+import '@fontsource-variable/bodoni-moda/wght-italic.css'
+import '@fontsource-variable/fraunces/index.css'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource/gloock/400.css'
+import '@fontsource/rozha-one/400.css'
+import '@fontsource/spectral/300-italic.css'
+import '@fontsource/spectral/400.css'
+
+// No script faces. Every pair is a hard half against a soft half, taken from the references.
+const J = 'font-family:var(--brand);font-weight:700;letter-spacing:-0.07em'
+const D = 'font-family:var(--dot);font-weight:900'
+const BI = 'font-family:var(--serif);font-style:italic;letter-spacing:-0.02em'
+const marks = [
+  { id: '1', ref: 'Grand Atlas', note: 'Jost 700 + Baskervville italic. Futura-style lowercase against an atlas italic.', a: J, b: BI },
+  { id: '2', ref: 'Apagão + Grand Atlas', note: 'Doto + Baskervville italic. Machine dots, human serif: same logic as the hero line.', a: D, b: BI },
+  { id: '3', ref: 'Grand Atlas', note: 'Jost 700 lowercase + Baskervville caps, tracked. Dust-jacket meets title page.', a: J, b: "font-family:var(--serif);text-transform:uppercase;letter-spacing:0.18em;font-size:0.62em;margin-left:0.35em" },
+  { id: '4', ref: 'Pompidou, Tochki kasaniya', note: 'Geist Mono caps + Baskervville italic. Archive label against a voice.', a: "font-family:var(--mono);text-transform:uppercase;letter-spacing:0.14em;font-size:0.62em;font-weight:500;margin-right:0.5em", b: BI + ';font-size:1.1em' },
+  { id: '5', ref: 'Romie, Octave (free stand-in)', note: 'Jost 700 + Playfair italic. Sharper contrast, flagged ascenders.', a: J, b: "font-family:'Playfair Display Variable',serif;font-style:italic;letter-spacing:-0.02em" },
+  { id: '6', ref: 'Pompidou', note: 'Jost 700 + Gloock. Bold poster serif against a plain geometric.', a: J, b: "font-family:'Gloock',serif;letter-spacing:-0.02em" },
+  { id: '7', ref: 'Apagão + Pompidou', note: 'Doto + Gloock. Dot-matrix against a surrealist-catalogue serif.', a: D, b: "font-family:'Gloock',serif;letter-spacing:-0.02em" },
+  { id: '8', ref: 'Fotogaga, Romie (free stand-in)', note: 'Jost 700 + Fraunces soft italic. Warm, a little irregular, painterly.', a: J, b: "font-family:'Fraunces Variable',serif;font-style:italic;font-weight:300;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-0.02em" },
+  { id: '9', ref: 'Løgumkloster, Peinture', note: 'Jost 700 + Spectral light italic. The calmest, most literary.', a: J, b: "font-family:'Spectral',serif;font-style:italic;font-weight:300;letter-spacing:-0.02em" },
+  { id: '10', ref: 'Grand Atlas + Apagão', note: 'Baskervville upright + Doto. The serif leads, the machine finishes.', a: "font-family:var(--serif);font-weight:400;letter-spacing:-0.02em", b: D + ';font-size:0.8em;margin-left:0.12em' },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Wordmark 2</title></head>
+<body>
+<main>
+  <p class="label">Name wordmark · no script faces · each pair from your reference pages</p>
+  {marks.map(m => (
+    <article>
+      <header><b>{m.id}</b><span class="label">{m.ref}</span><span class="note">{m.note}</span></header>
+      <div class="row">
+        <p class="big"><span style={m.a}>pavan</span><span style={m.b} class="g">chauhan</span></p>
+        <p class="nav"><span style={m.a}>pavan</span><span style={m.b}>chauhan</span></p>
+        <p class="onart"><span style={m.a}>pavan</span><span style={m.b}>chauhan</span></p>
+      </div>
+    </article>
+  ))}
+</main>
+</body></html>
+
+<style>
+  main { max-width: 76rem; margin: 0 auto; padding: 3rem var(--gutter) 6rem; }
+  article { border-top: 1px solid var(--line); padding: 1.4rem 0 1.8rem; margin-top: 1rem; }
+  header { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; margin-bottom: 0.7rem; }
+  header b { font-family: var(--mono); font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 3rem; }
+  .big { font-size: clamp(2.8rem, 6.4vw, 4.8rem); line-height: 1; white-space: nowrap; display: flex; align-items: baseline; }
+  .nav { font-size: 1.5rem; white-space: nowrap; display: flex; align-items: baseline; }
+  .onart { font-size: 1.9rem; white-space: nowrap; display: flex; align-items: baseline; padding: 1rem 1.4rem; border-radius: 4px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, #03040a, #0b2a6e 55%, #1c4d8f); }
+  .g { background: linear-gradient(100deg, var(--ice), var(--sapphire) 45%, var(--emerald)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+</style>

@@ -1,0 +1,139 @@
+---
+import '../styles/global.css'
+import '@fontsource-variable/baskervville/index.css'
+import '@fontsource-variable/baskervville/wght-italic.css'
+import '@fontsource-variable/jost/index.css'
+import '@fontsource-variable/doto/index.css'
+import '@fontsource-variable/geist-mono/index.css'
+import '@fontsource/tinos/400.css'
+import '@fontsource/tinos/400-italic.css'
+import '@fontsource/rozha-one/400.css'
+import '@fontsource/gloock/400.css'
+import '@fontsource-variable/fraunces/index.css'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource-variable/playfair-display/index.css'
+import '@fontsource-variable/playfair-display/wght-italic.css'
+
+const commercial = [
+  ['Romie', 'Claude Type', 'Artischock Studio', 'Swashy high-contrast serif with discretionary ligatures', 'Fraunces / Playfair Display italic'],
+  ['Octave Italic', 'Faire Type', 'Mervyn Warren Choir', 'Expressive, musical italic', 'Playfair Display italic'],
+  ['Boogy Brut + Poster', 'Bureau Brut', 'Pompidou · Surréalisme', 'Bold, quirky serifs on caps (the A)', 'Rozha One / Gloock'],
+  ['Victor Serif', 'Kometa', 'A Designer at the End of Nowhere', 'Sturdy contemporary serif', 'Baskervville / Fraunces'],
+  ['Berling', 'K. E. Forsberg', 'Grand Atlas', 'Old-style serif, atlas cover lettering', 'Baskervville'],
+  ['Letraset Futura', 'Letraset', 'Grand Atlas', 'Geometric, tight lowercase', 'Jost'],
+  ['Neue Haas Grotesk · Suisse Int’l', 'Commercial Type · Swiss Typefaces', 'Designer… / Tochki kasaniya', 'Neutral Swiss grotesks', 'Inter'],
+]
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Type specimen 2</title>
+</head>
+<body>
+<main>
+  <p class="label">Your references · what I could render for free · same background as the hero</p>
+
+  <!-- 1. Grand Atlas ------------------------------------------------------>
+  <section>
+    <header><b>1 · Grand Atlas du continent africain</b><span class="label">Baskerville + Futura + Times · free: Baskervville · Jost · Tinos</span></header>
+    <div class="stage">
+      <p class="brand-j">pavan chauhan</p>
+      <h2 class="bask">I build models that run fast enough to <em class="gradient-text">matter.</em></h2>
+      <p class="caps">Selected work &nbsp;·&nbsp; Experience &nbsp;·&nbsp; Research</p>
+      <p class="times">Machine learning engineer and applied researcher, Los Angeles. Models that survive the leap from research to reality.</p>
+    </div>
+    <div class="stage alt">
+      <h2 class="bask upper">I build models that run fast enough to matter.</h2>
+      <p class="brand-b">Pavan Chauhan</p>
+    </div>
+  </section>
+
+  <!-- 2. Apagão ----------------------------------------------------------->
+  <section>
+    <header><b>2 · Apagão</b><span class="label">Doto (dot-matrix display) + New Heterodox Mono · free: Doto · Geist Mono</span></header>
+    <div class="stage doto-row">
+      <div><b class="doto">99.92%</b><span class="mono">VLM text-recall fidelity</span></div>
+      <div><b class="doto">−52%</b><span class="mono">LLM memory, zero quality loss</span></div>
+      <div><b class="doto">112 FPS</b><span class="mono">on Jetson Orin Nano</span></div>
+    </div>
+    <div class="stage"><h2 class="doto big">I build models that run fast enough to matter.</h2></div>
+  </section>
+
+  <!-- 3. Pompidou ---------------------------------------------------------->
+  <section>
+    <header><b>3 · Centre Pompidou · Le Surréalisme</b><span class="label">Boogy Brut (commercial) · closest free: Rozha One · Gloock</span></header>
+    <div class="stage">
+      <h2 class="rozha">I build models that run fast enough to <em class="gradient-text">matter.</em></h2>
+      <p class="rozha caps2">Chimeras · Dreams · Labyrinth</p>
+    </div>
+    <div class="stage"><h2 class="gloock">I build models that run fast enough to <em class="gradient-text">matter.</em></h2></div>
+  </section>
+
+  <!-- 4. Expressive italics (Romie / Octave) ------------------------------->
+  <section>
+    <header><b>4 · Romie / Octave Italic</b><span class="label">commercial · closest free italics: Fraunces · Playfair Display</span></header>
+    <div class="stage">
+      <h2 class="fr">I build models that run fast enough to <em class="gradient-text">matter.</em></h2>
+      <h2 class="pf">I build models that run fast enough to <em class="gradient-text">matter.</em></h2>
+    </div>
+  </section>
+
+  <!-- commercial table ----------------------------------------------------->
+  <section>
+    <header><b>Everything you found, and what is free</b></header>
+    <table>
+      <thead><tr><th>Typeface</th><th>Foundry</th><th>Seen in</th><th>Character</th><th>Free stand-in</th></tr></thead>
+      <tbody>
+        {commercial.map(r => <tr>{r.map(c => <td>{c}</td>)}</tr>)}
+        <tr><td>Doto · Geist Mono · Inter</td><td>Open source</td><td>Apagão · Designer… · Artischock</td><td colspan="2">Free: previewed above</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
+
+<style>
+  main { max-width: 76rem; margin: 0 auto; padding: 4rem var(--gutter) 8rem; }
+  section { border-top: 1px solid var(--line); padding: 2rem 0 3rem; margin-top: 2rem; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem; margin-bottom: 1.4rem; }
+  header b { font-family: var(--mono); font-weight: 500; font-size: 13px; letter-spacing: 0.04em; }
+  .stage { background: radial-gradient(120% 140% at 85% 0%, rgba(28,60,150,0.28), transparent 60%), #03040a; border: 1px solid var(--line); border-radius: 6px; padding: clamp(1.4rem, 4vw, 3rem); margin-bottom: 1rem; }
+  .stage.alt { background: #03040a; }
+  h2 { font-weight: 400; font-size: clamp(2.4rem, 6vw, 5.4rem); line-height: 1.02; max-width: 17ch; }
+  h2 em { font-style: italic; }
+
+  /* Grand Atlas stack */
+  .bask { font-family: 'Baskervville Variable', Georgia, serif; letter-spacing: -0.025em; }
+  .bask.upper { text-transform: uppercase; letter-spacing: 0.01em; font-size: clamp(1.8rem, 4.4vw, 3.8rem); line-height: 1.12; }
+  .brand-j { font-family: 'Jost Variable', sans-serif; font-weight: 500; font-size: 2rem; letter-spacing: -0.06em; word-spacing: -0.12em; margin-bottom: 1.6rem; }
+  .brand-b { font-family: 'Baskervville Variable', serif; text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.85rem; margin-top: 1.6rem; color: var(--muted); }
+  .caps { font-family: 'Jost Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.78rem; margin-top: 2rem; color: var(--muted); }
+  .times { font-family: 'Tinos', Georgia, serif; font-size: 1.15rem; max-width: 40rem; margin-top: 1rem; color: var(--faint); font-style: italic; }
+
+  /* Apagão */
+  .doto-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .doto-row div { display: flex; flex-direction: column; gap: 0.6rem; }
+  .doto { font-family: 'Doto Variable', monospace; font-weight: 800; font-size: clamp(2rem, 5vw, 4.2rem); line-height: 1; }
+  .mono { font-family: 'Geist Mono Variable', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+  h2.doto.big { font-weight: 600; font-size: clamp(2rem, 5vw, 4rem); }
+
+  /* Pompidou */
+  .rozha { font-family: 'Rozha One', serif; letter-spacing: -0.015em; font-size: clamp(2.2rem, 5.4vw, 4.8rem); }
+  h2.rozha { max-width: 18ch; }
+  .caps2 { text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1.1rem, 2.4vw, 2rem); margin-top: 1.4rem; color: var(--muted); }
+  .gloock { font-family: 'Gloock', serif; letter-spacing: -0.02em; }
+
+  /* italics */
+  .fr { font-family: 'Fraunces Variable', serif; font-weight: 300; font-variation-settings: 'SOFT' 100, 'WONK' 1; margin-bottom: 1.4rem; }
+  .pf { font-family: 'Playfair Display Variable', serif; font-weight: 400; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 0.7rem 0.9rem 0.7rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+  td { color: var(--muted); }
+  td:first-child { color: var(--text); }
+  @media (max-width: 760px) { .doto-row { grid-template-columns: 1fr; } table { font-size: 12px; } }
+</style>

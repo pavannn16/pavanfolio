@@ -1,0 +1,43 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/im-fell-dw-pica/400-italic.css'
+import '@fontsource/im-fell-double-pica/400-italic.css'
+import '@fontsource/im-fell-french-canon/400-italic.css'
+
+// The four Fell italics, the last word larger. Moon-gold, over the real painting.
+const gold = 'color:#f4dd96;font-style:italic;letter-spacing:-0.01em;font-feature-settings:"liga" 1,"dlig" 1,"swsh" 1;'
+const opts = [
+  { id: 'A', note: 'IM Fell English Italic', css: "font-family:'IM Fell English';font-size:1.38em;" },
+  { id: 'B', note: 'IM Fell DW Pica Italic (grainier, more hand-cut)', css: "font-family:'IM Fell DW Pica';font-size:1.38em;" },
+  { id: 'C', note: 'IM Fell Double Pica Italic', css: "font-family:'IM Fell Double Pica';font-size:1.38em;" },
+  { id: 'D', note: 'IM Fell French Canon Italic (most calligraphic)', css: "font-family:'IM Fell French Canon';font-size:1.38em;" },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Matter 3</title></head>
+<body>
+<main>
+  <p class="label">The last word, larger · four Fell italics</p>
+  <div class="grid">
+    {opts.map(o => (
+      <figure>
+        <div class="stage"><h2>I build models<br />that run fast<br />enough to<br /><span style={o.css + gold}>matter.</span></h2></div>
+        <figcaption><b>{o.id}</b> {o.note}</figcaption>
+      </figure>
+    ))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2.5rem var(--gutter) 5rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin-top: 1.4rem; }
+  figure { margin: 0; }
+  .stage { position: relative; height: 26rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center;
+    background: linear-gradient(90deg, rgba(2,3,7,0.5), rgba(2,3,7,0.08) 70%), url('/art/starry-night.webp') 30% 62% / 190% auto; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 3.5rem; line-height: 1.04; letter-spacing: -0.03em; padding: 0 2rem; text-shadow: 0 0 22px rgba(2,3,20,0.55); }
+  figcaption { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-top: 0.7rem; }
+  figcaption b { color: var(--text); margin-right: 0.5em; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>

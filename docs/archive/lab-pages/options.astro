@@ -1,0 +1,79 @@
+---
+import '../styles/global.css'
+
+const suns = [
+  { n: 1, k: 'sun1', t: 'The dragon sun', a: 'Hand-coloured woodcut, Ostendorfer, in Apian’s Astronomicum Caesareum, 1540', m: 'A disc of rays that end in dragon heads, with two crescents and a small roundel at its heart. Dragons were blamed for eclipses, so this is the sun being swallowed and born again. This is the one in the loading screen now (only 429 px wide at the moment; a bigger scan exists).' },
+  { n: 2, k: 'sun2', t: 'The dragon wheel', a: 'Draco volvelle, Ostendorfer / Apian, 1540 (Met)', m: 'The same dragon family on a golden ground, ringed with the zodiac scale. A paper wheel meant to be turned by hand: the cosmos as an instrument.' },
+  { n: 3, k: 'sun3', t: 'The sun face wheel', a: 'Sun volvelle, Apian, 1540 (Met)', m: 'A gilded face at the centre of 28 pink and gold rays, ringed with numbers. The sun literally in the middle of a machine for counting time: the most direct "light plus mathematics" picture here.' },
+  { n: 4, k: 'sun4', t: 'Sol, the sun god', a: 'Illuminated manuscript, De Sphaera, Italy, 15th c. (Biblioteca Estense)', m: 'The sun as a crowned figure inside nested rings of gold and blue, standing on a lion. The only option with a figure in it, and gold plus ultramarine like the hero.' },
+  { n: 5, k: 'sun5', t: 'The radiant face', a: 'Hermetic engraving, 17th c. (Deutsche Fotothek; looks like Fludd’s circle, not confirmed)', m: 'A calm human face in a corona of straight and flame-shaped rays, drawn in pure line. Monochrome, so it takes any colour treatment, and the rays give it the most movement.' },
+  { n: 6, k: 'sun6', t: 'The sun wheel of the cosmos', a: 'Sankhitta Sangheyani, cosmography manuscript, West India, 17th c.', m: 'A red and gold wheel of eight spokes with crescents and lotus rosettes. Not Western at all, so it breaks the European gothic mood, but it is the boldest graphic.' },
+  { n: 7, k: 'sun7', t: 'Van Gogh’s sun', a: 'Sower with Setting Sun, Vincent van Gogh, 1888', m: 'The sun disc and its raying brushstrokes, the same hand as the Starry Night behind it. The tightest link to the hero: the loading screen would literally be the painter’s sun handing over to the painter’s night.' },
+  { n: 8, k: 'sun8', t: 'The Sun (Munch)', a: 'Edvard Munch, The Sun, 1911 (the University of Oslo Aula)', m: 'A white-hot disc throwing straight rays over a fjord at dawn. Pure radiance, and Nordic like the Starry Night\u2019s northern light. The strongest "sun as event" here.' },
+  { n: 9, k: 'sun9', t: 'The vortex (Turner)', a: 'J. M. W. Turner, Light and Colour (Goethe\u2019s Theory), 1843', m: 'Turner painted this on a round canvas: a whirl of gold and smoke with the sun at its heart and small figures inside. Closest to the swirl at the middle of your hero, so the hand-off would be one whirl into another.' },
+  { n: 10, k: 'sun10', t: 'The angel in the sun (Turner)', a: 'J. M. W. Turner, The Angel Standing in the Sun, 1846', m: 'An angel with a sword and the sun in the same picture. If you pick this, the sun and one angel are a single image. The brown-gold haze is the least like a clean disc.' },
+  { n: 11, k: 'sun11', t: 'Circles in a Circle (Kandinsky)', a: 'Wassily Kandinsky, Circles in a Circle, 1923', m: 'A literal perfect circle ringing a field of colour circles. Modern and geometric, so it breaks from the gothic mood, but it is the cleanest circle and the most "tech abstract".' },
+]
+
+const angels = [
+  { n: 'A', t: 'Schongauer’s archangels (now in the loading screen)', a: 'Gabriel and Michael, engravings, Martin Schongauer, c. 1490', imgs: ['angel-a', 'angel-b'], cut: true, m: 'Two clean silhouettes, already cut out. Gabriel lifts his hand toward the name; Michael stands over the dragon, which echoes the dragon sun. Reads as gothic and heavy; both are cream engravings on black.' },
+  { n: 'B', t: 'Fra Angelico’s dancing angels', a: 'The blue-robed and the orange-robed angel, Last Judgment, c. 1431', imgs: ['fa_blue', 'fa_orange'], cut: false, m: 'Colour: ultramarine with gold stars, and saffron. They reach out to hold hands, so they match your Creation-of-Adam idea best, and the blue is the hero’s blue. Painted on dark ground, so a cut-out needs careful hand-masking (doable, not instant).' },
+  { n: 'C', t: 'The angels of the Eighth and Ninth Spheres', a: 'Master of the E-Series Tarocchi, Ferrara, c. 1465', imgs: ['t8', 't9'], cut: false, m: 'One angel holds up the sphere of the fixed stars, the other the Prime Mover as a gilded disc. Cosmic angels, so they pair with a sun better than any other set. Very faint line work, so cut-outs will look pale on black unless I strengthen the lines.' },
+  { n: 'D', t: 'The two cherubs', a: 'Raphael, Sistine Madonna, 1512 (detail)', imgs: ['putti'], cut: false, m: 'The most famous angels in painting, chin in hand. One image, not two reaching figures, so it breaks the corner-to-corner idea; best as a small accent. Needs a larger scan.' },
+  { n: 'E', t: 'Blake’s angels at the sepulchre', a: 'Christ in the Sepulchre, Guarded by Angels, William Blake, c. 1805', imgs: ['blake'], cut: false, m: 'Two huge winged angels whose wings arch to meet over the tomb, a light on the left and dark on the right. Very close to "two figures reaching toward each other". A single image I would split into two corners.' },
+  { n: 'F', t: 'Botticelli’s dancing ring', a: 'Mystic Nativity, Botticelli, 1500 (detail of the sky)', imgs: ['botticelli'], cut: false, m: 'Twelve angels circling in a gold sky with olive branches and banners, holding hands. I can lift any two out of the ring. The lightest and most joyful option.' },
+  { n: 'G', t: 'The Angel of History and the watchful angel (Klee)', a: 'Paul Klee, Angelus Novus, 1920; Watchful Angel, 1939', imgs: ['n_klee_novus', 'n_klee_watch'], cut: false, m: 'Klee\u2019s angels are drawn, not painted. Angelus Novus is the angel Walter Benjamin called the angel of history, looking back at the wreckage while the wind of progress pushes him forward. The watchful angel is white line on black, so it needs no cut-out at all. The most philosophical option, and sits well with "ML engineer who thinks".' },
+  { n: 'H', t: 'Klee\u2019s forgetful angels', a: 'Paul Klee, Angel Applicant, Angel Still Female, Angel Still Groping, all 1939', imgs: ['n_klee_app', 'n_klee_fem', 'n_klee_tast'], cut: false, m: 'Klee\u2019s last-year angels: awkward, half-formed, in blue, orange and violet. The one with the crescent moon is the strongest. Playful, and nothing like the gothic ones.' },
+  { n: 'I', t: 'Thayer\u2019s Angel', a: 'Abbott Handerson Thayer, Angel, 1887', imgs: ['n_thayer'], cut: false, m: 'A girl standing before huge white wings, painted with total calm. The most beautiful single angel here, but she faces you, so she won\u2019t reach toward the name.' },
+  { n: 'J', t: 'The Wounded Angel', a: 'Hugo Simberg, 1903', imgs: ['n_simberg'], cut: false, m: 'Two boys carry a bandaged angel on a stretcher across a bare Finnish shore. Quiet and strange, a story rather than an emblem.' },
+  { n: 'K', t: 'The Angel of Splendours', a: 'Jean Delville, 1894', imgs: ['n_delville'], cut: false, m: 'A figure bursting out of light with rays and a wing of turquoise. The most luminous option and it already has its own sun in it.' },
+  { n: 'L', t: 'Angel with lyre and Hope', a: 'Carlos Schwabe, c. 1890s', imgs: ['n_schwabe_lyre', 'n_schwabe_hope'], cut: true, m: 'Symbolist pen drawing of a tall angel holding a lyre, cut out cleanly like the Schongauer engravings; the second is a stained-glass-like Hope angel in a half-circle.' },
+  { n: 'M', t: 'Winged man and Jacob\u2019s angel', a: 'Odilon Redon, Winged Man, c. 1890s; Gustave Moreau, Jacob and the Angel, 1878', imgs: ['n_redon', 'n_moreau'], cut: false, m: 'Redon\u2019s striding winged man over a green dusk, and Moreau\u2019s haloed angel gripping Jacob. Dreamlike, with the most touch between figures, the nearest to Creation of Adam after Fra Angelico.' },
+  { n: 'N', t: 'The Ancient of Days and the Angel of Death', a: 'William Blake, 1794; Evelyn De Morgan, 1881', imgs: ['n_blake_days', 'n_demorgan'], cut: false, m: 'Blake\u2019s creator leans out of the sun with his compass to measure the world: a ready-made sun and a reaching figure. De Morgan\u2019s dark angel holds a woman. Both are heavy.' },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Options</title></head>
+<body>
+<main>
+  <p class="label">Loading screen: choose the sun and the angels</p>
+
+  <h2>The sun</h2>
+  <div class="suns">
+    {suns.map(s => (
+      <figure>
+        <div class="disc"><img src={`/_preview/options/${s.k}.webp`} alt="" /></div>
+        <figcaption><b>{s.n}. {s.t}</b><span class="a">{s.a}</span><span class="m">{s.m}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <h2>The angels</h2>
+  <div class="angels">
+    {angels.map(g => (
+      <figure>
+        <div class={`pair n${g.imgs.length}`}>{g.imgs.map(i => <img src={`/_preview/options/${i}.webp`} alt="" />)}</div>
+        <figcaption><b>{g.n}. {g.t}</b>{g.cut && <em> cut out</em>}<span class="a">{g.a}</span><span class="m">{g.m}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2.2rem var(--gutter) 6rem; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; margin: 3rem 0 1.2rem; color: var(--text); }
+  .suns { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 2.4rem 1.6rem; }
+  .angels { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 2.6rem 2rem; }
+  figure { margin: 0; }
+  .disc { aspect-ratio: 1; background: radial-gradient(ellipse at 50% 45%, #0a0f22, #010204 75%); display: grid; place-items: center; }
+  .disc img { width: 100%; display: block; }
+  .pair { display: flex; gap: 0.6rem; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, #0a0f22, #010204 80%); padding: 1rem; min-height: 21rem; }
+  .pair img { height: 19rem; width: auto; max-width: 48%; object-fit: contain; display: block; }
+  .pair.n1 img { max-width: 100%; height: auto; max-height: 19rem; }
+  figcaption { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
+  figcaption b { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+  figcaption em { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #f4dd96; font-style: normal; }
+  .a { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--muted); }
+  .m { font-size: 0.86rem; line-height: 1.5; color: #b9bfd0; }
+</style>

@@ -1,0 +1,25 @@
+---
+// A word written with a pen: every filled glyph is revealed along its own centre-line, in writing order (scripts/prep-pen.py, the method of the wordmark).
+// It is an inline SVG sized in em, so it sits in the line at the size of the text around it. Add the class `on` (or `written`) to write it.
+interface Props { data: { text: string; viewBox: number[]; glyphs: any[] }; uid: string; class?: string }
+const { data, uid, class: cls = '' } = Astro.props
+const vb = data.viewBox
+---
+<svg class={`pen ${cls}`} viewBox={vb.join(' ')} style={`width:${vb[2]}em;height:${vb[3]}em`} aria-hidden="true" focusable="false">
+  {data.glyphs.map((g, i) => (
+    <g transform={`translate(${g.x} 0)`}>
+      <mask id={`${uid}-${i}`} maskUnits="userSpaceOnUse" x="-0.4" y="-1.4" width="2.4" height="2.4">
+        {g.pen.map((st: any) => <path d={st.d} pathLength="1" style={`--d:${st.delay}s;--t:${st.dur}s`} stroke-width={g.sw} />)}
+      </mask>
+      <path d={g.d} mask={`url(#${uid}-${i})`} />
+    </g>
+  ))}
+</svg>
+
+<style is:global>
+  .pen { display: block; overflow: visible; fill: currentColor; }
+  .pen mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.08; }
+  .pen.on mask path, .pen.written mask path, .pen.out mask path { stroke-dashoffset: 0; }
+  .pen.on mask path, .pen.written mask path { transition: stroke-dashoffset var(--t) cubic-bezier(0.45, 0.05, 0.4, 1) var(--d); }
+  @media (prefers-reduced-motion: reduce) { .pen mask path { stroke-dashoffset: 0 !important; transition: none !important; } }
+</style>

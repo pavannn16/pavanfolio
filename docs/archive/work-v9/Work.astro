@@ -1,0 +1,139 @@
+---
+import SectionHead from './SectionHead.astro'
+import { projects } from '../data/projects'
+// Work. The same restraint as the hero, the loader and About: plain type, one calm composition, one piece of the painting as the only accent.
+// Words scroll on the left; the pictures rise on a sticky panel on the right and settle over one another (the only motion, and it shows the order of the projects).
+// Earlier attempts and the layout and frame experiments are in docs/archive.
+---
+<section id="work" class="work" aria-labelledby="work-title">
+  <SectionHead id="work-title" title="Work" sub="Four problems, <em>one standard.</em>" lede="Each was built to hold up in a paper and to run in the real world." />
+  <div class="cols">
+    <div class="texts">
+      {projects.map(p => (
+        <article class="project" aria-label={p.title}>
+          <figure class="pic" style={`--pos:${p.pos}`}><img src={p.pic} alt={p.fig} loading="lazy" decoding="async" /></figure>
+          <div class="body">
+            <p class="meta"><span>{p.domain}</span><span>{p.year}</span></p>
+            <h3>{p.title}</h3>
+            <p class="sub">{p.sub}</p>
+            <p class="big"><span class="num">{p.big}</span><span class="lab">{p.bigLabel}</span></p>
+            <p class="desc">{p.desc}</p>
+            <ul class="pts">{p.metrics.map(m => <li>{m}</li>)}</ul>
+            <p class="tags">{p.tags}</p>
+            <p class="links"><a class="open" href={`/work/${p.k}`}>Read the project</a>{p.link && <a class="doi" href={p.link} target="_blank" rel="noopener">{p.badge}</a>}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="panel" aria-hidden="true">
+      <div class="view">
+        <div class="frame">
+          {projects.map(p => <img class="main" src={p.pic} alt="" data-pos={p.pos} loading="eager" decoding="async" />)}
+          <canvas></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '../scripts/motion'
+  import { createPaint } from '../scripts/paint'
+
+  const q = <T extends Element>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)]
+  const blocks = q<HTMLElement>('.work .project'), imgs = q<HTMLImageElement>('.work .view img.main')
+  const panel = document.querySelector<HTMLElement>('.work .panel')!, view = panel.querySelector<HTMLElement>('.view')!, canvas = view.querySelector('canvas')!
+  const hrefs = q<HTMLAnchorElement>('.work .open').map(a => a.href)
+  const vh = () => innerHeight
+  const smooth = (t: number) => t * t * (3 - 2 * t)
+  const prog: number[] = blocks.map(() => 0)                      // how far each project has risen into view (0 to 1)
+  const mm = gsap.matchMedia()
+
+  // Desktop: one sticky picture. Each project's picture is painted over the last as its words come up the page; the position of the paint is the scroll position (scrub: true), nothing else.
+  mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
+    const pos = imgs.map(i => i.dataset.pos!.split(' ').map(v => parseFloat(v) / 100) as [number, number])
+    const paint = createPaint(canvas, imgs.map(i => i.currentSrc || i.src), pos, { seed: 3.2 })
+    let live = false; paint?.ready.then(ok => { live = ok; view.classList.toggle('gl', ok) })
+    const idx = () => { let v = 0; for (let i = 1; i < blocks.length; i++) v += smooth(prog[i]); return v }
+    const upd = () => {
+      const v = idx()
+      if (live) paint!.progress(v)
+      else imgs.forEach((im, i) => { im.style.opacity = String(Math.max(0, 1 - Math.abs(v - i))) })        // without WebGL the pictures simply cross-fade
+    }
+    const rise = (i: number) => ({ trigger: blocks[i], start: () => `top+=${blocks[i].offsetHeight * 0.12} ${vh() * 0.96}px`, end: () => `top+=${blocks[i].offsetHeight * 0.12} ${vh() * 0.06}px`, scrub: true, invalidateOnRefresh: true })
+    blocks.forEach((b, i) => {
+      ScrollTrigger.create({ ...rise(i), onUpdate: (st) => { prog[i] = st.progress; upd() }, onRefresh: (st) => { prog[i] = st.progress; upd() } })
+      // the words come into focus as they pass the middle of the screen
+      gsap.timeline({ scrollTrigger: { trigger: b, start: () => `center ${vh() * 1.1}px`, end: () => `center ${-vh() * 0.1}px`, scrub: true, invalidateOnRefresh: true }, defaults: { ease: 'none' } })
+        .fromTo(b, { opacity: 0.3 }, { opacity: 1, duration: 1, ease: smooth }, 0)
+        .to(b, { opacity: 0.3, duration: 1, ease: (t) => 1 - smooth(1 - t) }, 1)
+    })
+    // the picture itself rises in with the first project and lifts away after the last
+    gsap.timeline({ scrollTrigger: rise(0), defaults: { ease: 'none' } })
+      .fromTo(view, { opacity: 0, y: () => vh() * 0.12 }, { opacity: 1, y: 0, duration: 1 }, 0)
+    const last = blocks[blocks.length - 1]
+    gsap.timeline({ scrollTrigger: { trigger: last, start: () => `bottom ${vh() * 0.78}px`, end: () => `bottom ${vh() * 0.16}px`, scrub: true, invalidateOnRefresh: true }, defaults: { ease: 'none' } })
+      .fromTo(view, { opacity: 1, y: 0 }, { opacity: 0, y: () => -vh() * 0.2, duration: 1, immediateRender: false }, 0)
+
+    // the edge of light follows the pointer; the paint swirls where it passes; clicking opens the project in front
+    const front = () => Math.max(0, Math.min(blocks.length - 1, Math.round(idx())))
+    const move = (ev: PointerEvent) => {
+      const r = view.getBoundingClientRect()
+      view.style.setProperty('--on', '1'); view.style.setProperty('--gx', `${(100 * (ev.clientX - r.left) / r.width).toFixed(1)}%`)
+      view.style.setProperty('--mx', `${ev.clientX - r.left}px`); view.style.setProperty('--my', `${ev.clientY - r.top}px`)
+      paint?.point((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height)
+    }
+    const leave = () => { view.style.setProperty('--on', '0'); view.style.removeProperty('--gx'); paint?.leave() }
+    const click = () => { location.href = hrefs[front()] }
+    view.addEventListener('pointermove', move); view.addEventListener('pointerleave', leave); view.addEventListener('click', click)
+    return () => { view.removeEventListener('pointermove', move); view.removeEventListener('pointerleave', leave); view.removeEventListener('click', click); paint?.destroy(); imgs.forEach(i => { i.style.opacity = '' }); view.classList.remove('gl') }
+  })
+
+  // Phones and reduced motion: stacked, each project arrives with a quiet rise
+  mm.add('(max-width: 860px) and (prefers-reduced-motion: no-preference)', () => {
+    gsap.set('.work .project .pic', { opacity: 0, y: 24 })
+    ScrollTrigger.batch('.work .project .pic', { start: 'top 90%', once: true, onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }) })
+  })
+</script>
+
+<style>
+  .work { position: relative; z-index: 1; padding: 0 var(--gutter) clamp(5rem, 10vw, 9rem); max-width: 84rem; margin: 0 auto; }
+  .cols { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .panel { display: none; }
+  .project { margin-bottom: 5rem; }
+  .pic { margin: 0 0 1.6rem; aspect-ratio: 1; overflow: hidden; border-radius: 16px; } .pic img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block; }
+  .meta { margin: 0; font-size: 0.9rem; color: var(--faint); display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -0.02em; margin: 0.8rem 0 0.4rem; }
+  .sub { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.2rem; color: var(--muted); margin: 0; }
+  .big { display: flex; align-items: baseline; gap: 0.9rem; margin: 1.8rem 0 1.3rem; flex-wrap: wrap; }
+  .num { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(3rem, 6vw, 4.8rem); line-height: 0.9; color: #f4dd96; } .lab { color: var(--muted); font-size: 0.95rem; }
+  .desc { color: var(--muted); max-width: 36rem; margin: 0; line-height: 1.75; }
+  .pts { list-style: none; margin: 1.3rem 0 0; padding: 0; display: grid; gap: 0.5rem; max-width: 36rem; font-size: 0.95rem; }
+  .pts li { padding-left: 1.2rem; position: relative; } .pts li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 0.5rem; height: 1px; background: #f4dd96; opacity: 0.7; }
+  .tags { margin: 1.3rem 0 0; font-size: 0.85rem; color: var(--faint); }
+  .links { display: flex; gap: 1.8rem; flex-wrap: wrap; align-items: baseline; margin: 1.4rem 0 0; }
+  .open, .doi { display: inline-block; color: var(--text); font-size: 0.9rem; border-bottom: 1px solid rgba(244, 221, 150, 0.5); padding-bottom: 2px; transition: color 0.3s, border-color 0.3s; }
+  .open { color: #f4dd96; border-bottom: 1px solid rgba(244, 221, 150, 0.5); padding-bottom: 2px; font-size: 0.9rem; transition: border-color 0.3s; } .open:hover { border-color: #f4dd96; }
+  .doi:hover { color: #f4dd96; border-color: #f4dd96; }
+
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+    .project { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; margin-bottom: 0; will-change: opacity; }
+    .project .pic { display: none; }
+    .panel { display: block; position: sticky; top: 0; height: 100vh; align-self: start; display: grid; place-items: center; }
+    /* one picture, one edge: the hairline is brightest where the light falls (top left) and nearly gone along the middle; it brightens where the pointer is */
+    .view { --R: 18px; position: relative; width: 100%; max-width: 31rem; opacity: 0; cursor: pointer; border-radius: var(--R); corner-shape: squircle; will-change: transform, opacity;
+      box-shadow: 0 44px 80px -30px rgba(2, 5, 20, 0.9), 0 14px 30px -12px rgba(2, 5, 20, 0.7); }
+    .view .frame { position: relative; overflow: hidden; border-radius: var(--R); corner-shape: squircle; aspect-ratio: 1 / 1.04; background: #0a0e1a; transform: translateZ(0); }
+    .view .frame img.main, .view .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .view .frame img.main { object-fit: cover; object-position: var(--pos); opacity: 0; }
+    .view .frame img.main:first-of-type { opacity: 1; }
+    .view.gl img.main { visibility: hidden; }
+    .view::before, .view::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; corner-shape: inherit; padding: 1px;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .view::before { background: linear-gradient(142deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.13) 22%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.07) 70%, rgba(255, 255, 255, 0.28)); }
+    .view::after { padding: 1.3px; opacity: var(--on, 0); transition: opacity 0.6s ease; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%); }
+    .view .frame::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: radial-gradient(130% 52% at var(--gx, 28%) -12%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 62%); }
+  }
+  @media (max-width: 860px), (prefers-reduced-motion: reduce) { .cols { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,117 @@
+---
+import SectionHead from './SectionHead.astro'
+import { roles } from '../data/experience'
+// Experience, in the system About and Work set: type at the scale of the page, hairlines, nothing boxed.
+// Two columns. On the left a quiet index of dates stays with you and the role's one number sits large above it; as you read down the right, the number and the date change with the role.
+// On the right each role is set like a chapter: the role in large type, the organisation in the gold italic, the work in hairline-separated lines. Earlier layout is in docs/archive.
+const bold = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+---
+<section id="experience" class="exp" aria-labelledby="experience-title">
+  <SectionHead id="experience-title" title="Experience" sub="Models that reach <em>real users.</em>" lede="Research that was shipped, measured and kept running." />
+  <div class="wrap">
+    <aside class="rail" aria-hidden="true">
+      <div class="stat">
+        {roles.map((r, i) => (
+          <div class={`item ${i === 0 ? 'on' : ''}`}>
+            <span class="clip"><span class="num">{r.big}</span></span>
+            <span class="clip"><span class="lab">{r.bigLabel}</span></span>
+          </div>
+        ))}
+      </div>
+      <ol class="dates">
+        {roles.map((r, i) => <li class={i === 0 ? 'on' : ''}><a href={`#role-${i}`} tabindex="-1">{r.when}</a></li>)}
+      </ol>
+    </aside>
+    <ol class="roles">
+      {roles.map((r, i) => (
+        <li class="role" id={`role-${i}`}>
+          <i class="rule" aria-hidden="true"></i>
+          <p class="meta">{r.when}<span> &mdash; {r.place}</span></p>
+          <h3 class="name">{r.role}</h3>
+          <p class="org">{r.org}</p>
+          <p class="big"><span class="num">{r.big}</span><span class="lab">{r.bigLabel}</span></p>
+          <ul class="pts">{r.points.map(t => <li set:html={bold(t)} />)}</ul>
+          <p class="tags">{r.tags}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, SplitText } from '../scripts/motion'
+  const sec = document.querySelector<HTMLElement>('.exp')!
+  const roles = gsap.utils.toArray<HTMLElement>('.exp .role')
+  const items = gsap.utils.toArray<HTMLElement>('.exp .rail .item'), dates = gsap.utils.toArray<HTMLElement>('.exp .rail .dates li')
+  let cur = 0
+  // the index: the number for the role you are reading rises into its place, the last one leaves upward
+  const show = (i: number, dur: number) => {
+    if (i === cur && items[i].classList.contains('on')) return
+    const dir = i > cur ? 1 : -1
+    items.forEach((it, k) => {
+      const parts = it.querySelectorAll<HTMLElement>('.clip > *')
+      if (k === i) { it.classList.add('on'); gsap.fromTo(parts, { yPercent: 110 * dir }, { yPercent: 0, duration: dur, stagger: 0.06, ease: 'expo.out', overwrite: true }) }
+      else if (it.classList.contains('on')) { it.classList.remove('on'); gsap.to(parts, { yPercent: -110 * dir, duration: dur * 0.7, stagger: 0.04, ease: 'expo.inOut', overwrite: true, onComplete: () => { if (!it.classList.contains('on')) gsap.set(parts, { yPercent: 110 }) } }) }
+    })
+    dates.forEach((d, k) => d.classList.toggle('on', k === i))
+    cur = i
+  }
+  gsap.set(items.slice(1).flatMap(it => [...it.querySelectorAll('.clip > *')]), { yPercent: 110 })
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const undo: (() => void)[] = []
+    roles.forEach((r, i) => {
+      const rule = r.querySelector('.rule'), meta = r.querySelector('.meta'), name = r.querySelector<HTMLElement>('.name')!, org = r.querySelector('.org'), big = r.querySelector('.big'), pts = r.querySelectorAll('.pts li'), tags = r.querySelector('.tags')
+      const split = new SplitText(name, { type: 'lines', linesClass: 'ln', mask: 'lines' })
+      gsap.set(split.lines, { yPercent: 108 }); gsap.set(rule, { scaleX: 0, transformOrigin: 'left' }); gsap.set([meta, org, big, ...pts, tags], { opacity: 0, y: 14 })
+      gsap.timeline({ scrollTrigger: { trigger: r, start: 'top 80%', once: true }, defaults: { ease: 'expo.out' } })
+        .to(rule, { scaleX: 1, duration: 1.6 }, 0)
+        .to(split.lines, { yPercent: 0, duration: 1.3, stagger: 0.1 }, 0.08)
+        .to([meta, org, big], { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.24)
+        .to([...pts, tags], { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.5)
+      ScrollTrigger.create({ trigger: r, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => { if (st.isActive) show(i, 1.0) } })
+      undo.push(() => split.revert())
+    })
+    return () => undo.forEach(f => f())
+  })
+  gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => {
+    gsap.set('.exp .meta, .exp .org, .exp .big, .exp .pts li, .exp .tags', { opacity: 1, y: 0 })
+    roles.forEach((r, i) => ScrollTrigger.create({ trigger: r, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => { if (st.isActive) show(i, 0.001) } }))
+  })
+</script>
+
+<style>
+  .exp { position: relative; z-index: 1; padding: 0 var(--gutter) clamp(5rem, 10vw, 9rem); max-width: 84rem; margin: 0 auto; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr); column-gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  /* the index, which stays with you */
+  .rail { position: sticky; top: 7rem; align-self: start; padding-top: clamp(2.6rem, 5vw, 4.2rem); }
+  .stat { position: relative; height: clamp(11rem, 18vw, 15rem); }
+  .item { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; pointer-events: none; }
+  .clip { display: block; overflow: hidden; padding: 0.08em 0.1em 0.14em 0; margin: -0.08em 0 -0.14em; }
+  .clip > * { display: block; will-change: transform; }
+  .num { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(4.4rem, 9vw, 8rem); line-height: 0.9; color: #f4dd96; letter-spacing: -0.02em; }
+  .lab { color: var(--muted); font-size: 0.95rem; line-height: 1.45; max-width: 18rem; text-wrap: balance; }
+  .dates { list-style: none; margin: clamp(1.5rem, 3vw, 2.4rem) 0 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  .dates li { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .dates a { display: block; padding: 0.85rem 0; font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--faint); transition: color 0.5s var(--ease), padding-left 0.5s var(--ease); }
+  .dates li.on a { color: var(--text); padding-left: 0.9rem; }
+  /* the roles */
+  .roles { list-style: none; margin: 0; padding: 0; }
+  .role { position: relative; padding: clamp(2.6rem, 5vw, 4.2rem) 0 clamp(2.8rem, 5vw, 4.4rem); }
+  .rule { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255, 255, 255, 0.1); }
+  .meta { margin: 0 0 0.9rem; font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--faint); } .meta span { color: var(--faint); }
+  .name { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: 1.0; letter-spacing: -0.028em; color: var(--text); text-wrap: balance; }
+  .org { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.7vw, 1.35rem); color: #f4dd96; margin: 0.7rem 0 0; }
+  .big { display: none; }
+  .pts { list-style: none; margin: 1.8rem 0 0; padding: 0; max-width: 40rem; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+  .pts li { padding: 1rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--muted); line-height: 1.75; font-size: clamp(0.98rem, 1.25vw, 1.04rem); }
+  .pts :global(strong) { font-weight: 600; color: var(--text); }
+  .tags { margin: 1.2rem 0 0; font-size: 0.86rem; line-height: 1.6; color: var(--faint); }
+  :global(.exp .name .ln) { display: block; }
+  :global(.exp .name .ln-mask) { padding-bottom: 0.16em; margin-bottom: -0.16em; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; } .rail { display: none; }
+    .big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 1.4rem 0 0; }
+    .big .num { font-size: clamp(3rem, 14vw, 4.2rem); }
+  }
+</style>

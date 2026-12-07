@@ -1,0 +1,63 @@
+---
+import '../styles/global.css'
+import art from '../data/art.json'
+const roman = (n: number) => ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV','XXVI','XXVII','XXVIII','XXIX','XXX'][n - 1]
+const groups = [
+  ['vg', 'Van Gogh', 'Public domain / CC0. Cypresses, olives and night skies; the swirling hatching of the drawings is the closest thing to a hand-drawn signal.'],
+  ['go', 'Gothic, angels and engravings', 'Public domain / CC0. Dürer and Schongauer line, Getty gargoyles, stained-glass roundels, Renaissance angels.'],
+]
+let n = 0
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plates</title>
+</head>
+<body>
+<main>
+  <p class="label">Plates · shortlist for the portfolio · hotlinked for preview only, final images are fetched, cropped and self-hosted at build time</p>
+
+  <section class="taste">
+    <figure><img src="/_preview/ref-wallpaper.jpg" alt="" /><figcaption>Your wallpaper: Michelangelo's hands inside Starry Night. The hands are the accessibility story (signing, reaching).</figcaption></figure>
+    <figure class="swallows"><div><img src="/_preview/ref-swallows.jpg" alt="" /></div><figcaption>Your swallows, inverted to white line on black (CSS only): migration and messages, for Contact or a divider.</figcaption></figure>
+  </section>
+
+  {groups.map(([k, title, note]) => (
+    <section>
+      <header><h2>{title}</h2><p>{note}</p></header>
+      <div class="grid">
+        {art.filter(a => a.kind === k).map(a => { n++; return (
+          <figure>
+            <div class="frame"><img src={a.src} alt={a.title} /></div>
+            <figcaption><span>Pl. {roman(n)}</span> {a.title}<em>{a.credit}</em><b>→ {a.section}</b></figcaption>
+          </figure>
+        )})}
+      </div>
+    </section>
+  ))}
+</main>
+</body>
+</html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 4rem var(--gutter) 8rem; }
+  section { border-top: 1px solid var(--line); padding: 2rem 0 3rem; margin-top: 2rem; }
+  header { margin-bottom: 1.6rem; max-width: 46rem; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+  header p { color: var(--faint); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2rem 1.4rem; }
+  figure { margin: 0; }
+  .frame { aspect-ratio: 4 / 5; padding: 6px; border: 1px solid var(--line); outline: 1px solid rgba(233,236,232,0.05); outline-offset: 5px; background: #05060b; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  figcaption { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 0.9rem; line-height: 1.55; }
+  figcaption span { color: var(--text); margin-right: 0.5em; }
+  figcaption em { display: block; font-style: normal; color: var(--faint); }
+  figcaption b { display: block; font-weight: 400; color: var(--emerald); }
+  .taste { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 26rem); gap: 2.4rem; align-items: start; }
+  .taste img { width: 100%; display: block; }
+  .swallows div { background: #000; border: 1px solid var(--line); }
+  .swallows img { filter: invert(1); mix-blend-mode: screen; }
+  @media (max-width: 760px) { .taste { grid-template-columns: 1fr; } }
+</style>

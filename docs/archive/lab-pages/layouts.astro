@@ -1,0 +1,80 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/dm-serif-display/400.css'
+
+// Tagline placement and scale, over the real painting. Same fonts, same wordmark, same gold word.
+const L = [
+  { id: '1', name: 'Bottom-left, big', cls: 'bl s1', lines: ['I build models', 'that run fast', 'enough to'], word: 'matter.' },
+  { id: '2', name: 'Bottom-left, huge', cls: 'bl s2', lines: ['I build models', 'that run fast', 'enough to'], word: 'matter.' },
+  { id: '3', name: 'Wide, three lines, bottom-left', cls: 'bl s3', lines: ['I build models that', 'run fast enough to'], word: 'matter.' },
+  { id: '4', name: 'Mixed scale: small lead-in, giant last word', cls: 'bl mix', lines: ['I build models that run fast enough to'], word: 'matter.' },
+  { id: '5', name: 'Top-left, huge; the painting open below', cls: 'tl s2', lines: ['I build models', 'that run fast', 'enough to'], word: 'matter.' },
+  { id: '6', name: 'Split: lead-in top-left, ending bottom-left', cls: 'split', lines: ['I build models', 'that run fast'], word: 'enough to matter.', top: true },
+  { id: '7', name: 'Centred, large', cls: 'ctr s1', lines: ['I build models', 'that run fast', 'enough to'], word: 'matter.' },
+  { id: '8', name: 'Bottom-right, huge (the painting\'s cypress stays visible)', cls: 'br s2', lines: ['I build models', 'that run fast', 'enough to'], word: 'matter.' },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Layouts</title></head>
+<body>
+<main>
+  <p class="label">Tagline placement and scale · over the painting · same fonts and wordmark</p>
+  <div class="grid">
+    {L.map(l => (
+      <figure>
+        <div class={`stage ${l.cls}`}>
+          <div class="mark"><span class="p1">pavan</span><span class="p2">chauhan</span></div>
+          {l.top && <h2 class="lead">{l.lines.map(x => <span>{x}</span>)}</h2>}
+          <h2 class="copy">
+            {!l.top && l.lines.map(x => <span>{x}</span>)}
+            <span class="w">{l.word}</span>
+          </h2>
+        </div>
+        <figcaption><b>{l.id}</b> {l.name}</figcaption>
+      </figure>
+    ))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 90rem; margin: 0 auto; padding: 2.2rem var(--gutter) 5rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem; margin-top: 1.2rem; }
+  figure { margin: 0; }
+  .stage { container-type: inline-size; position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 4px;
+    background:
+      radial-gradient(120% 90% at var(--gx, 0%) var(--gy, 100%), rgba(2,4,18,0.78), rgba(2,4,18,0.0) 62%),
+      linear-gradient(180deg, rgba(2,3,7,0.0) 70%, rgba(2,3,7,0.7)),
+      url('/art/starry-night.webp') center 40% / cover; }
+  .stage.tl { --gx: 0%; --gy: 0%; }
+  .stage.br { --gx: 100%; --gy: 100%; }
+  .stage.ctr { --gx: 50%; --gy: 50%; }
+  .stage.split { --gy: 50%; }
+  .mark { position: absolute; top: 3.2cqw; left: 50%; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 3.1cqw; white-space: nowrap; z-index: 2; }
+  .p1 { font-family: 'DM Serif Display', serif; letter-spacing: -0.01em; }
+  .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+
+  h2 { position: absolute; margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -0.03em; text-shadow: 0 0 2.2cqw rgba(2,3,20,0.55); }
+  h2 span { display: block; }
+  h2 .w { font-family: 'IM Fell English', var(--serif); font-style: italic; color: #f4dd96; font-size: 1.5em; line-height: 0.9; letter-spacing: -0.01em; text-shadow: 0 0 2.4cqw rgba(2,3,20,0.55); }
+
+  /* placements */
+  .bl .copy { left: 4cqw; bottom: 3.6cqw; }
+  .tl .copy { left: 4cqw; top: 12cqw; }
+  .br .copy { right: 4cqw; bottom: 3.6cqw; text-align: right; }
+  .ctr .copy { left: 0; right: 0; top: 50%; transform: translateY(-46%); text-align: center; }
+  .split .lead { left: 4cqw; top: 11cqw; font-size: 5.2cqw; line-height: 1.04; }
+  .split .copy { left: 4cqw; bottom: 3.6cqw; font-size: 8.6cqw; line-height: 1.0; }
+  .split .copy .w { font-size: 1.15em; }
+
+  /* sizes */
+  .s1 .copy { font-size: 8.4cqw; line-height: 0.98; }
+  .s2 .copy { font-size: 11.6cqw; line-height: 0.94; }
+  .s3 .copy { font-size: 8cqw; line-height: 0.98; }
+  .mix .copy { font-size: 4.2cqw; line-height: 1.1; left: 4cqw; bottom: 3.6cqw; }
+  .mix .copy .w { font-size: 4.9em; line-height: 0.82; margin-top: 0.3em; }
+  figcaption { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-top: 0.7rem; }
+  figcaption b { color: var(--text); margin-right: 0.5em; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>

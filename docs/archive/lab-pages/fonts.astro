@@ -1,0 +1,88 @@
+---
+import '../styles/global.css'
+import '@fontsource/instrument-serif/400.css'
+import '@fontsource/instrument-serif/400-italic.css'
+import '@fontsource-variable/fraunces/index.css'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource-variable/bodoni-moda/index.css'
+import '@fontsource-variable/bodoni-moda/wght-italic.css'
+import '@fontsource-variable/playfair-display/index.css'
+import '@fontsource-variable/playfair-display/wght-italic.css'
+import '@fontsource-variable/newsreader/index.css'
+import '@fontsource-variable/newsreader/wght-italic.css'
+import '@fontsource-variable/cormorant/index.css'
+import '@fontsource-variable/cormorant/wght-italic.css'
+import '@fontsource/gloock/400.css'
+import '@fontsource/young-serif/400.css'
+import '@fontsource/pinyon-script/400.css'
+import '@fontsource/monsieur-la-doulaise/400.css'
+import '@fontsource/mrs-saint-delafield/400.css'
+
+// Specimen only: compare headline candidates on the real copy, on the real background colour.
+const fonts = [
+  { name: 'Instrument Serif', src: 'Google · current', css: "'Instrument Serif'", note: 'Condensed, calm, editorial. Your v1 voice.' },
+  { name: 'Fraunces', src: 'Google · variable (soft / wonk)', css: "'Fraunces Variable'", note: 'Old-style with ink-trap softness. The most painterly of the free serifs.', style: "font-variation-settings:'SOFT' 100,'WONK' 1;font-weight:300" },
+  { name: 'Gloock', src: 'Google', css: "'Gloock'", note: 'Heavy contrast, theatrical. Poster energy.' },
+  { name: 'Bodoni Moda', src: 'Google · variable', css: "'Bodoni Moda Variable'", note: 'Fashion-gallery contrast. Italic is dramatic.', style: 'font-weight:400' },
+  { name: 'Playfair Display', src: 'Google · variable', css: "'Playfair Display Variable'", note: 'Familiar, high contrast, very legible italics.', style: 'font-weight:400' },
+  { name: 'Newsreader', src: 'Google · variable', css: "'Newsreader Variable'", note: 'Literary, warm. Quiet next to a loud painting.', style: 'font-weight:300' },
+  { name: 'Cormorant', src: 'Google · variable', css: "'Cormorant Variable'", note: 'Delicate, Garamond-like. Beautiful italic, thin at small sizes.', style: 'font-weight:400' },
+  { name: 'Young Serif', src: 'Google', css: "'Young Serif'", note: 'Chunky, hand-cut feel; brushy weight.' },
+  { name: 'Gambetta', src: 'Fontshare', css: "'Gambetta'", note: 'Ink-trap serif, modern and expressive.', fs: true },
+  { name: 'Boska', src: 'Fontshare', css: "'Boska'", note: 'Sharp, almost chiselled. Very 2026.', fs: true },
+  { name: 'Sentient', src: 'Fontshare', css: "'Sentient'", note: 'Sturdy and friendly serif with character.', fs: true },
+  { name: 'Zodiak', src: 'Fontshare', css: "'Zodiak'", note: 'High-contrast display, strong editorial voice.', fs: true },
+  { name: 'Erode', src: 'Fontshare', css: "'Erode'", note: 'Clear stroke contrast, display-friendly.', fs: true },
+]
+const scripts = [
+  { name: 'Pinyon Script', css: "'Pinyon Script'", note: 'Formal copperplate. Elegant, ornate.' },
+  { name: 'Monsieur La Doulaise', css: "'Monsieur La Doulaise'", note: 'Flourished 19th-century hand.' },
+  { name: 'Mrs Saint Delafield', css: "'Mrs Saint Delafield'", note: 'Fast, inky pen signature: closest to a painter signing a canvas.' },
+]
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Type specimen</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,700&f[]=boska@400,500,700&f[]=sentient@400,500,700&f[]=zodiak@400,700&f[]=erode@400,500,700&display=swap" />
+</head>
+<body>
+  <main>
+    <p class="label">Type specimen · headline candidates · same copy, same background</p>
+    {fonts.map(f => (
+      <article>
+        <header><b>{f.name}</b><span class="label">{f.src}</span></header>
+        <h2 style={`font-family:${f.css},Georgia,serif;${f.style ?? ''}`}>
+          I build models that run fast enough to <em class="gradient-text">matter.</em>
+        </h2>
+        <p class="note">{f.note}</p>
+        <p class="name" style={`font-family:${f.css},Georgia,serif;${f.style ?? ''}`}>Pavan Chauhan</p>
+      </article>
+    ))}
+
+    <p class="label" style="margin-top:6rem">Signature / accent scripts · for the name or a single word</p>
+    {scripts.map(f => (
+      <article>
+        <header><b>{f.name}</b><span class="label">Google</span></header>
+        <p class="script" style={`font-family:${f.css},cursive`}>Pavan Chauhan</p>
+        <p class="note">{f.note}</p>
+      </article>
+    ))}
+  </main>
+</body>
+</html>
+
+<style>
+  main { max-width: 74rem; margin: 0 auto; padding: 4rem var(--gutter) 8rem; }
+  article { border-top: 1px solid var(--line); padding: 2.2rem 0 2.6rem; }
+  header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+  header b { font-family: var(--mono); font-weight: 500; font-size: 13px; letter-spacing: 0.04em; }
+  h2 { font-weight: 400; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; max-width: 18ch; }
+  h2 em { font-style: italic; }
+  .note { color: var(--faint); font-size: 13px; margin-top: 1rem; }
+  .name { font-size: 1.6rem; margin-top: 0.6rem; color: var(--muted); }
+  .script { font-size: clamp(3rem, 8vw, 6rem); line-height: 1.1; }
+</style>

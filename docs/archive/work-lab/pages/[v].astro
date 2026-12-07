@@ -1,0 +1,61 @@
+---
+import '../../styles/global.css'
+import SectionHead from '../../components/SectionHead.astro'
+import WorkA from '../../components/work-lab/WorkA.astro'
+import WorkB from '../../components/work-lab/WorkB.astro'
+import WorkC from '../../components/work-lab/WorkC.astro'
+import WorkD from '../../components/work-lab/WorkD.astro'
+import { THREADS } from '../../scripts/thread'
+import Work from '../../components/Work.astro'
+const FRAMES = ['Edge light', 'Double hairline', 'Thin frost', 'Scroll light', 'Glass glare', 'Cursor light', 'Glare and cursor']
+export function getStaticPaths() { return ['a', 'b', 'c', 'd', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'].map(v => ({ params: { v } })) }
+const { v } = Astro.params
+const isB = v === 'b' || /^b[1-7]$/.test(v!)
+const tn = v === 'b' ? 1 : isB ? Number(v![1]) : 0
+const isF = /^f[1-7]$/.test(v!)
+const fn = isF ? Number(v![1]) : 0
+const names: Record<string, string> = { a: 'Index', b: 'Stack', c: 'Sky', d: 'List', f1: 'Frames' }
+const notes: Record<string, string> = {
+  a: 'Large names as the page; each picture opens once with a wipe.',
+  b: 'Sticky stack, plain pictures; a thread of the painting through four stars shows progress.',
+  c: 'Full-width bands; the page behind is a dark wash of a different part of the hero for each project.',
+  d: 'A list of names; the one you point at opens, and its picture takes over on the right.',
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+    <title>Work lab</title>
+  </head>
+  <body>
+    <nav class="lab" aria-label="Versions">
+      <span class="lead">Work, version</span>
+      {Object.entries(names).map(([k, n]) => <a href={`/work-lab/${k}`} aria-current={k === v || (k === 'b' && isB) || (k === 'f1' && isF) ? 'page' : undefined}>{k === 'f1' ? 'F' : k.toUpperCase()}<em>{n}</em></a>)}
+      {isB && <span class="sep">thread</span>}
+      {isB && THREADS.map((n, i) => <a href={`/work-lab/b${i + 1}`} aria-current={tn === i + 1 ? 'page' : undefined}>{i + 1}<em>{n}</em></a>)}
+      {isF && <span class="sep">frame</span>}
+      {isF && FRAMES.map((n, i) => <a href={`/work-lab/f${i + 1}`} aria-current={fn === i + 1 ? 'page' : undefined}>{i + 1}<em>{n}</em></a>)}
+      <span class="note">{isF ? 'The real Work section, with six variants of the hairline glass card.' : notes[isB ? 'b' : v!]}</span>
+    </nav>
+    <main>
+      {!isF && <div class="wrap"><SectionHead id="work-title" title="Work" sub="Four problems, <em>one standard.</em>" lede="Each was built to hold up in a paper and to run in the real world." /></div>}
+      {isF && <Work frame={fn} />}{v === 'a' && <WorkA />}{isB && <WorkB thread={tn} />}{v === 'c' && <WorkC />}{v === 'd' && <WorkD />}
+    </main>
+    <script>
+      const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.16 })
+      document.querySelectorAll('.sh').forEach(el => io.observe(el))
+    </script>
+  </body>
+</html>
+<style>
+  .lab { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; align-items: baseline; gap: 1.4rem; padding: 0.85rem var(--gutter); background: rgba(3, 5, 12, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); font-size: 0.85rem; flex-wrap: wrap; }
+  .lead, .sep { color: var(--faint); } .sep { margin-left: 0.6rem; }
+  .lab a { color: var(--muted); display: inline-flex; align-items: baseline; gap: 0.45rem; padding: 0.15rem 0; border-bottom: 1px solid transparent; transition: color 0.3s; }
+  .lab a em { font-style: normal; color: var(--faint); } .lab a:hover { color: var(--text); }
+  .lab a[aria-current] { color: var(--text); border-color: #f4dd96; }
+  .note { color: var(--faint); margin-left: auto; max-width: 34rem; text-align: right; }
+  .wrap { max-width: 84rem; margin: 0 auto; padding: 0 var(--gutter); }
+  main { padding-top: 3.2rem; }
+  @media (max-width: 860px) { .note { display: none; } }
+</style>

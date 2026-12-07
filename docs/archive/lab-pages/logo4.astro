@@ -1,0 +1,63 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/im-fell-double-pica/400.css'
+import '@fontsource/im-fell-french-canon/400.css'
+import '@fontsource/gloock/400.css'
+import '@fontsource/abril-fatface/400.css'
+import '@fontsource/dm-serif-display/400.css'
+import '@fontsource/yeseva-one/400.css'
+import '@fontsource/cinzel-decorative/700.css'
+import '@fontsource/rosarivo/400.css'
+import '@fontsource-variable/playfair-display/index.css'
+import '@fontsource-variable/bodoni-moda/index.css'
+
+// "chauhan" is fixed: IM Fell English Italic (same as "matter."). Which "pavan" sits best beside it, and on the painting?
+const C = "font-family:'IM Fell English';font-style:italic;font-size:1.2em;margin-left:0.08em;"
+const opts = [
+  { id: '1', note: 'Gloock (current)', a: "font-family:'Gloock';letter-spacing:-0.02em", c: C },
+  { id: '2', note: 'IM Fell English roman: the same family, roman beside its italic', a: "font-family:'IM Fell English';font-size:1.2em;", c: C },
+  { id: '3', note: 'IM Fell Double Pica roman: larger, more graceful sibling', a: "font-family:'IM Fell Double Pica';font-size:1.2em;", c: C },
+  { id: '4', note: 'Baskervville 700: the headline family, bold', a: "font-family:var(--serif);font-weight:700;letter-spacing:-0.02em", c: C },
+  { id: '5', note: 'Playfair Display 800: sharp contrast, bold', a: "font-family:'Playfair Display Variable';font-weight:800;letter-spacing:-0.02em", c: C },
+  { id: '6', note: 'Bodoni Moda 700: fashion-plate hairlines', a: "font-family:'Bodoni Moda Variable';font-weight:700;letter-spacing:-0.02em", c: C },
+  { id: '7', note: 'DM Serif Display: warm, sturdy display serif', a: "font-family:'DM Serif Display';letter-spacing:-0.01em", c: C },
+  { id: '8', note: 'Abril Fatface: heavy fat face, strongest weight against the italic', a: "font-family:'Abril Fatface';letter-spacing:-0.01em;font-size:0.94em", c: C },
+  { id: '9', note: 'Yeseva One: decorative high-contrast, softly flared', a: "font-family:'Yeseva One';letter-spacing:-0.01em;font-size:0.95em", c: C },
+  { id: '10', note: 'Cinzel Decorative caps: PAVAN as an inscription, italic below the line of thought', a: "font-family:'Cinzel Decorative';font-weight:700;font-size:0.78em;letter-spacing:0.04em;text-transform:uppercase", c: C + 'margin-left:0.3em;' },
+  { id: '11', note: 'Rosarivo: delicate old-style roman, quiet', a: "font-family:'Rosarivo';font-size:1.15em;", c: C },
+  { id: '12', note: 'Jost 700 (the Futura-like signature from earlier)', a: "font-family:var(--brand);font-weight:700;letter-spacing:-0.07em", c: C },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Wordmark 4</title></head>
+<body>
+<main>
+  <p class="label">"pavan" beside IM Fell English Italic · plain white · on black and on the painting</p>
+  {opts.map(o => (
+    <article>
+      <header><b>{o.id}</b><span>{o.note}</span></header>
+      <div class="row">
+        <p class="big"><span style={o.a}>pavan</span><span style={o.c}>chauhan</span></p>
+        <p class="nav"><span style={o.a}>pavan</span><span style={o.c}>chauhan</span></p>
+        <p class="art"><span style={o.a}>pavan</span><span style={o.c}>chauhan</span></p>
+      </div>
+    </article>
+  ))}
+</main>
+</body></html>
+
+<style>
+  main { max-width: 78rem; margin: 0 auto; padding: 2.5rem var(--gutter) 5rem; }
+  article { border-top: 1px solid var(--line); padding: 1.1rem 0 1.3rem; margin-top: 0.6rem; }
+  header { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 0.6rem; }
+  header b { font-family: var(--mono); font-size: 13px; }
+  header span { color: var(--muted); font-size: 12.5px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.6rem; }
+  p { color: var(--text); display: flex; align-items: baseline; white-space: nowrap; line-height: 1; }
+  .big { font-size: clamp(2.6rem, 5.4vw, 4rem); }
+  .nav { font-size: 1.9rem; }
+  .art { font-size: 2.3rem; padding: 1.1rem 1.6rem; border-radius: 4px; border: 1px solid var(--line); min-width: 17rem; justify-content: center;
+    background: linear-gradient(90deg, rgba(2,3,7,0.2), rgba(2,3,7,0.0)), url('/art/starry-night.webp') 45% 8% / 180% auto; text-shadow: 0 0 14px rgba(2,3,20,0.6); }
+</style>

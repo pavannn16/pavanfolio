@@ -1,0 +1,55 @@
+---
+import SectionHead from './SectionHead.astro'
+// Contact, the close. One sentence at the scale of the page and the one address that matters under it, then the other ways in as hairline rows.
+const email = 'pavannn16@gmail.com'
+---
+<section id="contact" class="ct" aria-labelledby="contact-title">
+  <SectionHead id="contact-title" title="Contact" sub="Let’s build something <em>that matters.</em>" lede="Open to machine learning engineering and applied research roles." />
+  <div class="body">
+    <p class="big">I build models that <em>run fast enough to matter.</em> If you have one that has to, write to me.</p>
+    <p class="mail"><a class="addr" href={`mailto:${email}`}>{email}</a><button type="button" class="copy" data-email={email}>Copy the address</button></p>
+    <dl class="ways">
+      <div><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/pavanchauhan16" target="_blank" rel="noopener">linkedin.com/in/pavanchauhan16 <span aria-hidden="true">↗</span></a></dd></div>
+      <div><dt>Résumé</dt><dd><a href="https://drive.google.com/file/d/1dexAuieb3iAAC-vVMcXGAGL8cDsScME3/view?usp=sharing" target="_blank" rel="noopener">View the résumé <span aria-hidden="true">↗</span></a></dd></div>
+      <div><dt>Based in</dt><dd>Los Angeles, California</dd></div>
+    </dl>
+  </div>
+  <footer class="foot"><span>Pavan Chauhan, 2026</span><a href="#" class="top">Back to the top <span aria-hidden="true">↑</span></a></footer>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, SplitText, lenis } from '../scripts/motion'
+  const copy = document.querySelector<HTMLButtonElement>('.ct .copy')!
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.email!); copy.textContent = 'Copied'; setTimeout(() => (copy.textContent = 'Copy the address'), 1800) } catch { copy.textContent = 'Press Cmd or Ctrl + C on the address' }
+  })
+  document.querySelector<HTMLAnchorElement>('.ct .top')!.addEventListener('click', (e) => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 2.2 }) : window.scrollTo({ top: 0 }) })
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const big = document.querySelector<HTMLElement>('.ct .big')!
+    const split = new SplitText(big, { type: 'lines', linesClass: 'ln', mask: 'lines' })
+    gsap.set(split.lines, { yPercent: 108 })
+    gsap.to(split.lines, { yPercent: 0, duration: 1.5, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: big, start: 'top 85%', once: true } })
+    gsap.from('.ct .mail', { opacity: 0, y: 18, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.ct .mail', start: 'top 92%', once: true } })
+    gsap.from('.ct .ways > div, .ct .foot', { opacity: 0, y: 14, duration: 1.1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.ct .ways', start: 'top 94%', once: true } })
+    return () => split.revert()
+  })
+</script>
+
+<style>
+  .ct { position: relative; z-index: 1; padding: 0 var(--gutter) 2rem; max-width: 84rem; margin: 0 auto; }
+  .big { margin: 0; max-width: 62rem; font-family: 'DM Serif Display', var(--serif); font-size: clamp(2.2rem, 5.4vw, 4.8rem); line-height: 1.06; letter-spacing: -0.022em; color: var(--text); text-wrap: balance; }
+  .big em { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.08em; color: #f4dd96; }
+  :global(.ct .big .ln) { display: block; }
+  :global(.ct .big .ln-mask) { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+  .mail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem 2rem; margin: clamp(2.4rem, 5vw, 4rem) 0 0; }
+  .addr { font-family: 'DM Serif Display', var(--serif);   /* lining figures: the 1 in the address must read as a 1 */ font-size: clamp(1.7rem, 4.2vw, 3.4rem); letter-spacing: -0.02em; color: var(--text); border-bottom: 1px solid rgba(244, 221, 150, 0.5); padding-bottom: 0.08em; transition: color 0.3s, border-color 0.3s; word-break: break-all; }
+  .addr:hover { color: #f4dd96; border-color: #f4dd96; }
+  .copy { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.3s; } .copy:hover { color: var(--text); }
+  .ways { margin: clamp(3rem, 6vw, 5rem) 0 0; border-top: 1px solid rgba(255, 255, 255, 0.1); max-width: 46rem; }
+  .ways > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .ways dt { font-family: var(--serif); font-style: italic; color: var(--faint); } .ways dd { margin: 0; color: var(--text); }
+  .ways dd a { border-bottom: 1px solid rgba(244, 221, 150, 0.45); padding-bottom: 1px; transition: color 0.3s, border-color 0.3s; } .ways dd a:hover { color: #f4dd96; border-color: #f4dd96; }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: clamp(5rem, 10vw, 9rem); padding: 1.6rem 0 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.88rem; color: var(--faint); }
+  .foot a { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--muted); transition: color 0.3s; } .foot a:hover { color: var(--text); }
+  @media (max-width: 640px) { .ways > div { grid-template-columns: 1fr; gap: 0.2rem; } }
+</style>

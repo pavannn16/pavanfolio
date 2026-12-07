@@ -1,0 +1,27 @@
+---
+import Pen from './Pen.astro'
+import { titles } from '../data/title-strokes.json'
+// One opening for every section: the title alone, very large, in Baskervville's true italic (the face of the headline, not the accent italic of the wordmark,
+// so section titles read like book titles), then an upright subtitle and a quiet lede. No labels, numerals, rules or ornaments.
+interface Props { id: string; title: string; sub: string; lede?: string }
+const { id, title, sub, lede } = Astro.props
+---
+<header class="sh">
+  <h2 class="sh-title" id={id} aria-label={title}><Pen data={titles[title]} uid={`t-${id}`} class="pt" /></h2>
+  <p class="sh-sub" set:html={sub} />
+  {lede && <p class="sh-lede">{lede}</p>}
+</header>
+
+<style>
+  .sh { position: relative; padding: clamp(6rem, 12vw, 10rem) 0 clamp(2.5rem, 5vw, 4.5rem); }
+  .sh-title { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(4.6rem, 12vw, 10.5rem); line-height: 0.88; letter-spacing: -0.04em;
+    color: var(--text); margin: 0 0 0.5rem -0.06em; }   /* written with a pen, so nothing needs to clip: italic overhangs and descenders live inside the drawing */
+  .sh-sub { font-family: var(--serif); font-size: clamp(1.15rem, 2.2vw, 1.6rem); line-height: 1.2; letter-spacing: -0.008em; color: var(--muted); max-width: 34rem; }
+  .sh-sub :global(em) { font-family: 'IM Fell English', var(--serif); font-style: italic; font-size: 1.12em; color: #f4dd96; }   /* the wordmark's "chauhan" voice */
+  .sh-lede { margin-top: 1rem; color: var(--faint); max-width: 30rem; font-size: 0.93rem; }
+</style>
+
+<script>
+  import { initHeads } from '../scripts/motion'
+  initHeads()
+</script>

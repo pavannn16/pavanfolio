@@ -1,0 +1,55 @@
+---
+import '../styles/global.css'
+import '@fontsource/im-fell-english/400-italic.css'
+import '@fontsource/dm-serif-display/400.css'
+import meta from '../data/patches.json'
+
+// Soft, irregular-edged patches of artworks, each holding a small figure: the intro's "stars" around the name.
+const keys = Object.keys(meta) as (keyof typeof meta)[]
+// x, y: centre in % of the stage; s: width in container-width units; r: tilt
+const scatter = [
+  { k: 'rose', x: 17, y: 27, s: 14, r: -6 }, { k: 'dore', x: 83, y: 24, s: 13, r: 5 }, { k: 'flammarion', x: 70, y: 76, s: 13, r: -4 },
+  { k: 'redoneye', x: 29, y: 78, s: 11, r: 4 }, { k: 'melencolia', x: 49, y: 14, s: 10, r: 0 }, { k: 'nativity', x: 52, y: 90, s: 10.5, r: 2 },
+  { k: 'rhone', x: 8, y: 62, s: 10, r: 8 }, { k: 'tarot', x: 92, y: 60, s: 9, r: -5 }, { k: 'galileo', x: 66, y: 12, s: 7.5, r: 10 },
+  { k: 'putti', x: 21, y: 50, s: 7, r: -8 }, { k: 'ancient', x: 80, y: 46, s: 7.6, r: 6 }, { k: 'angelico', x: 90, y: 88, s: 8, r: 0 },
+  { k: 'almond', x: 6, y: 30, s: 6.4, r: -10 }, { k: 'celestial', x: 36, y: 15, s: 8, r: 12 }, { k: 'stryge', x: 12, y: 90, s: 7.6, r: -3 },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Patches</title></head>
+<body>
+<main>
+  <p class="label">Intro concept, v2: soft patches of artworks as stars around the name</p>
+  <div class="stage">
+    <div class="halo"></div>
+    {scatter.map(m => (
+      <img class="p" src={`/_preview/patches/${m.k}.webp`} alt="" style={`left:${m.x}%;top:${m.y}%;width:${m.s}cqw;--r:${m.r}deg`} />
+    ))}
+    <div class="core"><i></i></div>
+    <p class="name"><span class="p1">pavan</span><span class="p2">chauhan</span></p>
+  </div>
+
+  <p class="label" style="margin-top:2.4rem">All twenty-six</p>
+  <div class="grid">
+    {keys.map(k => (<figure><img src={`/_preview/patches/${k}.webp`} alt="" /><figcaption>{meta[k]}</figcaption></figure>))}
+  </div>
+</main>
+</body></html>
+
+<style>
+  main { max-width: 84rem; margin: 0 auto; padding: 2.2rem var(--gutter) 5rem; }
+  .stage { position: relative; aspect-ratio: 16 / 9; margin-top: 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; container-type: inline-size;
+    background: radial-gradient(60% 80% at 50% 50%, #070b1c, #020307 70%); }
+  .halo { position: absolute; inset: 0; background: radial-gradient(26% 38% at 50% 50%, rgba(244,221,150,0.14), transparent 70%); }
+  .p { position: absolute; transform: translate(-50%, -50%) rotate(var(--r)); aspect-ratio: 1; filter: drop-shadow(0 0 1.4cqw rgba(244,221,150,0.22)) saturate(0.9); }
+  .core { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .core i { position: absolute; left: -10cqw; top: -0.07cqw; width: 20cqw; height: 0.14cqw; background: linear-gradient(90deg, transparent, rgba(244,221,150,0.85), transparent); border-radius: 50%; }
+  .core::before { content: ''; position: absolute; left: -0.07cqw; top: -10cqw; width: 0.14cqw; height: 20cqw; background: linear-gradient(180deg, transparent, rgba(244,221,150,0.85), transparent); }
+  .name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; white-space: nowrap; font-size: 5.4cqw; line-height: 1; text-shadow: 0 0 2cqw #020307, 0 0 4cqw #020307; }
+  .p1 { font-family: 'DM Serif Display', serif; letter-spacing: -0.01em; }
+  .p2 { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.2em; margin-left: 0.08em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1.2rem; margin-top: 1rem; background: #020307; }
+  .grid figure { margin: 0; }
+  .grid img { width: 100%; aspect-ratio: 1; display: block; }
+  figcaption { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--muted); text-align: center; margin-top: 0.3rem; }
+</style>

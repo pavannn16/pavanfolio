@@ -1,0 +1,52 @@
+---
+import '../styles/global.css'
+import '@fontsource-variable/playfair-display/index.css'
+import '@fontsource-variable/playfair-display/wght-italic.css'
+import '@fontsource-variable/bodoni-moda/index.css'
+import '@fontsource-variable/bodoni-moda/wght-italic.css'
+import '@fontsource-variable/fraunces/index.css'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource/pinyon-script/400.css'
+import '@fontsource/mrs-saint-delafield/400.css'
+
+// Two voices in one name: a hard, geometric / machine half and a soft, calligraphic / human half.
+const marks = [
+  { id: 'A', note: 'Jost 700 + Baskervville italic. Quiet, closest to the headline.', a: 'font-family:var(--brand);font-weight:700;letter-spacing:-0.07em', b: "font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-0.02em" },
+  { id: 'B', note: 'Jost 700 + Playfair italic. High contrast, flagged ascenders: nearest to your old wordmark.', a: 'font-family:var(--brand);font-weight:700;letter-spacing:-0.07em', b: "font-family:'Playfair Display Variable',serif;font-style:italic;font-weight:400;letter-spacing:-0.02em" },
+  { id: 'C', note: 'Jost 700 + Bodoni Moda italic. Fashion-plate sharp hairlines.', a: 'font-family:var(--brand);font-weight:700;letter-spacing:-0.07em', b: "font-family:'Bodoni Moda Variable',serif;font-style:italic;font-weight:400;letter-spacing:-0.02em" },
+  { id: 'D', note: 'Doto + Baskervville italic. Machine dots, human hand: the same idea as the hero line.', a: "font-family:var(--dot);font-weight:900;letter-spacing:0", b: "font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-0.02em" },
+  { id: 'E', note: 'Jost 700 + Pinyon Script. Copperplate flourish, the most ornamental.', a: 'font-family:var(--brand);font-weight:700;letter-spacing:-0.07em', b: "font-family:'Pinyon Script',cursive;font-weight:400;font-size:1.25em;letter-spacing:0" },
+  { id: 'F', note: 'Jost 600 + Mrs Saint Delafield. A painter signing the canvas.', a: 'font-family:var(--brand);font-weight:600;letter-spacing:-0.07em', b: "font-family:'Mrs Saint Delafield',cursive;font-weight:400;font-size:1.7em;letter-spacing:0" },
+  { id: 'G', note: 'Doto + Fraunces soft italic. Warmest, most painterly.', a: "font-family:var(--dot);font-weight:900;letter-spacing:0", b: "font-family:'Fraunces Variable',serif;font-style:italic;font-weight:300;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-0.02em" },
+]
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Wordmark</title></head>
+<body>
+<main>
+  <p class="label">Name wordmark · two styles merged · large, header size, and on the painting</p>
+  {marks.map(m => (
+    <article>
+      <header><b>{m.id}</b><span class="label">{m.note}</span></header>
+      <div class="row">
+        <p class="big"><span style={m.a}>pavan</span><span style={m.b} class="g">chauhan</span></p>
+        <p class="nav"><span style={m.a}>pavan</span><span style={m.b}>chauhan</span></p>
+        <p class="onart"><span style={m.a}>pavan</span><span style={m.b} class="g">chauhan</span></p>
+      </div>
+    </article>
+  ))}
+</main>
+</body></html>
+
+<style>
+  main { max-width: 76rem; margin: 0 auto; padding: 3rem var(--gutter) 6rem; }
+  article { border-top: 1px solid var(--line); padding: 1.6rem 0 2rem; margin-top: 1.4rem; }
+  header { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 0.8rem; }
+  header b { font-family: var(--mono); font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 2.5rem 3rem; }
+  .big { font-size: clamp(3rem, 7vw, 5.4rem); line-height: 1; white-space: nowrap; }
+  .nav { font-size: 1.6rem; white-space: nowrap; }
+  .onart { font-size: 2rem; white-space: nowrap; padding: 1.2rem 1.6rem; border-radius: 4px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, #03040a, #0b2a6e 55%, #1c4d8f); }
+  .g { background: linear-gradient(100deg, var(--ice), var(--sapphire) 45%, var(--emerald)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+</style>

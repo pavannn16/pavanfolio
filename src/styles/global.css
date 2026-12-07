@@ -1,0 +1,63 @@
+@import '@fontsource-variable/baskervville/index.css';
+@import '@fontsource-variable/baskervville/wght-italic.css';
+@import '@fontsource-variable/jost/index.css';
+@import '@fontsource-variable/geist-mono/index.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/im-fell-english/400-italic.css';
+@import '@fontsource/dm-serif-display/400.css';
+
+:root {
+  --bg: #020307;
+  --text: #e9ece8;
+  --muted: rgba(233, 236, 232, 0.62);
+  --faint: rgba(233, 236, 232, 0.52);   /* 4.5:1 on the page: secondary text must still be readable */
+  --line: rgba(233, 236, 232, 0.09);
+  --emerald: #34d399;
+  --sapphire: #5b8cff;
+  --gold: #f6e7b4;
+  --ice: #cfe0ff;
+  /* Type system, from the "Grand Atlas" reference: printed-atlas serif, Futura-like signature, dot-matrix accent. */
+  --serif: 'Baskervville Variable', 'Baskerville', Georgia, serif;   /* headlines */
+  --brand: 'Jost Variable', 'Futura', system-ui, sans-serif;          /* name / signature, tight lowercase */
+  --dot: 'Doto Variable', ui-monospace, monospace;                    /* big numbers + one accent word */
+  --sans: 'Inter Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;             /* captions + labels */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scrollbar-gutter: stable; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; overflow-x: hidden; }
+::selection { background: rgba(91, 140, 255, 0.35); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 1.5px solid #f4dd96; outline-offset: 4px; border-radius: 2px; }
+/* a way in for keyboards, hidden until focused */
+.skip { position: fixed; z-index: 100; left: 1rem; top: -4rem; padding: 0.7rem 1rem; background: #020307; color: var(--text); font-family: var(--serif); font-style: italic; border: 1px solid rgba(244, 221, 150, 0.5); transition: top 0.3s var(--ease); }
+.skip:focus { top: 1rem; }
+/* on touch the hit area of every text link is at least 44px, however small the type: the area grows, the link does not */
+@media (pointer: coarse) {
+  :where(section, footer, nav, header) a:not(.plate):not(.brand), :where(section, footer) button { position: relative; }
+  :where(section, footer, nav, header) a:not(.plate):not(.brand)::before, :where(section, footer) button::before { content: ''; position: absolute; inset: -0.85rem -0.5rem; }
+}
+
+/* One animated gradient, reused anywhere: transform-free, GPU-cheap (background-position only). */
+.gradient-text {
+  background: linear-gradient(100deg, var(--ice) 0%, var(--sapphire) 30%, var(--emerald) 62%, var(--ice) 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+.label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
+
+/* staggered load-in: opacity/transform only */
+.rise { opacity: 0; transform: translateY(18px); animation: rise 1.1s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; opacity: 1; transform: none; }
+  .gradient-text { animation: none; }
+}
