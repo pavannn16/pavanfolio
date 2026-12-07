@@ -18,7 +18,7 @@ export function mountHeader(nav: HTMLElement, brand: HTMLElement) {
   }
   if (menu && btn) {
     btn.addEventListener('click', () => setMenu(menu.dataset.state !== 'open'))
-    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false) })
+    menu.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest('a'); if (a) { setMenu(false); const l = links.find(x => x.getAttribute('href') === a.getAttribute('href')); if (l) go(l) } })
     document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target as Node)) setMenu(false) })
     menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setMenu(false); btn.focus() } })
     menu.addEventListener('focusout', (e) => { if (!menu.contains(e.relatedTarget as Node | null)) setMenu(false) })
@@ -64,10 +64,11 @@ export function mountHeader(nav: HTMLElement, brand: HTMLElement) {
     gsap.to(mark, { x, width: w, opacity: 1, duration: 0.7, ease: 'expo.out', overwrite: true })
   }
   links.forEach((l) => {
+    l.addEventListener('click', () => go(l))
     const sec = document.querySelector(l.getAttribute('href')!)
     if (!sec) return
-    ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => { if (st.isActive) go(l); else if (cur === l && scrollY < innerHeight * 0.5) go(null) } })
+    ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => { if (document.documentElement.dataset.gliding) return; if (st.isActive) go(l); else if (cur === l && scrollY < innerHeight * 0.5) go(null) } })
   })
-  ScrollTrigger.create({ start: 0, end: () => innerHeight * 0.5, onLeaveBack: () => go(null) })
+  ScrollTrigger.create({ start: 0, end: () => innerHeight * 0.5, onLeaveBack: () => { if (!document.documentElement.dataset.gliding) go(null) } })
   addEventListener('resize', () => { const c = cur; cur = null; if (c) go(c) })
 }

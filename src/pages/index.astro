@@ -178,7 +178,6 @@ const nav = [
   .nav::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: clamp(0, calc((var(--p) - 0.05) / 0.7), 1);
     background: linear-gradient(90deg, transparent, rgba(233,236,232,0.16) 20%, rgba(233,236,232,0.16) 80%, transparent) bottom / 100% 1px no-repeat,
       linear-gradient(180deg, rgba(2,3,7,0.97), rgba(2,3,7,0.92)); }
-  .nav[data-open='true']::after { -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); }
   @keyframes fade { to { opacity: 1; } }
 
   /* wordmark: a sturdy warm display serif beside the same antique italic as the last word of the quote, plain white.
@@ -200,7 +199,7 @@ const nav = [
   .links { position: relative; display: flex; align-items: baseline; gap: clamp(1.8rem, 3.6vw, 3.4rem);
   }
   .links a { --q: clamp(0, calc((var(--p) - 0.28 - var(--i) * 0.05) / 0.4), 1); display: inline-block; opacity: var(--q);
-    transform: translate3d(0, calc((1 - var(--q)) * -0.45rem), 0); filter: blur(calc((1 - var(--q)) * 3px)); }
+    transform: translate3d(0, calc((1 - var(--q)) * -0.45rem), 0); }
   .nav[data-open='false'] .links { pointer-events: none; }
   .links a { font-family: var(--serif); font-weight: 400; font-size: 1.04rem; line-height: 1; letter-spacing: 0.004em; text-transform: capitalize; color: rgba(233, 236, 232, 0.5); transition: color 0.45s var(--ease); }
   .links a:hover, .links a[aria-current] { color: var(--text); }
@@ -219,7 +218,7 @@ const nav = [
   .menu[data-state='open'] .chev { transform: rotate(180deg); }
   .nav[data-open='false'] .menu { pointer-events: none; }
   .menu-list { position: absolute; right: -0.4rem; top: calc(100% + 0.55rem); width: min(17rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: 0.5rem 1.4rem 0.7rem; list-style: none;
-    background: rgba(4, 7, 16, 0.95); -webkit-backdrop-filter: blur(24px) saturate(1.1); backdrop-filter: blur(24px) saturate(1.1);
+    background: rgba(4, 7, 16, 0.97);
     border: 1px solid rgba(233, 236, 232, 0.12); border-radius: 6px; box-shadow: 0 1.4rem 3rem rgba(0, 0, 0, 0.45);
     visibility: hidden; opacity: 0; transform: translate3d(0, -0.5rem, 0); transform-origin: top right; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease), visibility 0s 0.5s; }
   .menu[data-state='open'] .menu-list { visibility: visible; opacity: 1; transform: none; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease), visibility 0s; }

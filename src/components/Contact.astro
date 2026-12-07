@@ -24,7 +24,7 @@ const email = 'pavannn16@gmail.com'
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(copy.dataset.email!); copy.textContent = 'Copied'; setTimeout(() => (copy.textContent = 'Copy the address'), 1800) } catch { copy.textContent = 'Press Cmd or Ctrl + C on the address' }
   })
-  document.querySelector<HTMLAnchorElement>('.ct .top')!.addEventListener('click', (e) => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 2.2 }) : window.scrollTo({ top: 0 }) })
+  document.querySelector<HTMLAnchorElement>('.ct .top')!.addEventListener('click', (e) => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 2.4, easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) }) : window.scrollTo({ top: 0 }) })
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const big = document.querySelector<HTMLElement>('.ct .big')!
     const split = new SplitText(big, { type: 'lines', linesClass: 'ln', mask: 'lines' })

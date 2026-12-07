@@ -17,7 +17,7 @@ export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
 let lenis: Lenis | null = null
 if (!reduced.matches) {
-  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, anchors: true })
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: false })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((t) => lenis!.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)
@@ -25,6 +25,24 @@ if (!reduced.matches) {
   const sync = () => (html.hasAttribute('data-loading') ? lenis!.stop() : lenis!.start())
   new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-loading'] })
   sync()
+
+  // moving between sections: one eased glide, its length following the distance (a short hop is quick, the whole page is a proper journey), never a jump.
+  // The same travel serves the toolbar, the menu and any in-page link; the address bar keeps the hash without a second jump.
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+  for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { delete document.documentElement.dataset.gliding }, { passive: true })   // the reader took over: the toolbar follows the page again
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return
+    const id = a.getAttribute('href')!
+    const el = id.length > 1 ? document.querySelector<HTMLElement>(id) : null
+    if (id.length > 1 && !el) return
+    e.preventDefault()
+    const to = el ? el.getBoundingClientRect().top + scrollY : 0
+    const d = Math.abs(to - scrollY)
+    const html2 = document.documentElement; html2.dataset.gliding = '1'          // the toolbar names the destination at once and stays quiet on the way
+    lenis!.scrollTo(to, { duration: Math.min(2.4, 0.85 + d / 5200), easing: ease, onComplete: () => { delete html2.dataset.gliding } })
+    if (el) history.replaceState(null, '', id)
+  })
 }
 export { lenis }
 
