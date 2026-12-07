@@ -170,7 +170,7 @@ const nav = [
     --dx: 0px;        /* distance from the left gutter to the centre, measured in JS */
     position: fixed; inset: 0 0 auto 0; z-index: 10; height: 3.9rem;
     display: flex; justify-content: flex-end; align-items: center;
-    padding: 0 var(--edge);
+    padding: 0 var(--gutter);
     opacity: 0; animation: fade 1.4s var(--ease) 0.2s forwards;
   }
   .nav::before { content: ''; position: absolute; inset: 0 0 -2.5rem 0; z-index: -1; pointer-events: none;
@@ -182,7 +182,7 @@ const nav = [
 
   /* wordmark: a sturdy warm display serif beside the same antique italic as the last word of the quote, plain white.
      Large and centred in the hero; on scroll it glides left and shrinks into the toolbar. */
-  .brand { position: absolute; left: var(--edge); top: 3.2rem; display: inline-flex; align-items: baseline; white-space: nowrap; line-height: 1;
+  .brand { position: absolute; left: var(--gutter); top: 3.2rem; display: inline-flex; align-items: baseline; white-space: nowrap; line-height: 1;
     font-size: clamp(2.7rem, 4.9vw, 4.7rem); color: var(--text); transform-origin: left center; text-shadow: 0 0 1.4rem rgba(2,4,22,0.55);
     transform: translate3d(calc((1 - var(--p)) * var(--dx)), calc(-50% - var(--p) * 1.25rem), 0) scale(calc(1 - 0.5 * var(--p))); will-change: transform;
     }
@@ -252,7 +252,7 @@ const nav = [
   @property --w { syntax: '<percentage>'; inherits: false; initial-value: 120%; }
   h1 { --w: 120%; transition: --w 2.4s var(--ease) 1.1s, filter 2s var(--ease) 1.1s;
     -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--w) - 18%), transparent var(--w)); mask-image: linear-gradient(100deg, #000 calc(var(--w) - 18%), transparent var(--w));
-    padding: 0 var(--edge) clamp(2rem, 4.2vh, 4.4rem); font-family: var(--serif); font-weight: 400; font-size: clamp(2.8rem, min(9.4vw, 17vh), 9rem); line-height: 0.95; letter-spacing: -0.03em; }
+    padding: 0 4.2vw 3.8vw; font-family: var(--serif); font-weight: 400; font-size: clamp(2.8rem, 9.4vw, 11rem); line-height: 0.95; letter-spacing: -0.03em; }
   h1 br.m { display: none; }
   html[data-loading] h1 { --w: 0%; filter: blur(9px); transition: none; }   /* painted in from the left once the intro finishes */
   /* the last word: antique printing-type italic (IM Fell English, with its swash ligatures), in the moon's own yellow */

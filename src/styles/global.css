@@ -24,7 +24,6 @@
   --mono: 'Geist Mono Variable', ui-monospace, monospace;             /* captions + labels */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --edge: max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter)));   /* where the content frame begins: on wide screens the header and the hero line up with every section */
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
