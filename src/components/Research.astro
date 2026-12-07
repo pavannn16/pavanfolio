@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro'
 import SectionHead from './SectionHead.astro'
 import { inPrint, projectsRes, type Paper } from '../data/research'
 // Research, in the system the other sections set: type at the scale of the page, hairlines, nothing boxed. It reads like the contents page of a book of papers:
@@ -22,8 +23,8 @@ const groups: [string, Paper[]][] = [['In print', inPrint], ['Research project',
                 <p class="f">{p.finding}</p>
               </div>
               <p class="go">
-                <a class="open" href={`/work/${p.k}`}>Read the project <span aria-hidden="true">↗</span></a>
-                {p.doi && <a class="doi" href={p.doi} target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>}
+                <a class="open" href={`/work/${p.k}`}>Read the project <Arrow d="ne" /></a>
+                {p.doi && <a class="doi" href={p.doi} target="_blank" rel="noopener">Read the paper <Arrow d="ne" /></a>}
               </p>
             </li>
           ))}

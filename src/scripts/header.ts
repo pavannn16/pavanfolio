@@ -27,10 +27,13 @@ export function mountHeader(nav: HTMLElement, brand: HTMLElement) {
   }
   const measure = () => {
     // the brand's layout position is its place at --p = 1 (the transform is only the glide); centre it at --p = 0. Layout values never depend on the transform or on --dx.
-    nav.style.setProperty('--dx', `${Math.round(document.documentElement.clientWidth / 2 - (brand.offsetLeft + brand.offsetWidth / 2))}px`)
+    // The middle is the middle of the intro's own box (the fixed layer the sun is drawn in), so on a phone whose address bar moves the name still sits on the sun.
+    const intro = document.getElementById('intro'), w = intro?.clientWidth || document.documentElement.clientWidth, h = intro?.clientHeight || 0
+    nav.style.setProperty('--dx', `${Math.round(w / 2 - (brand.offsetLeft + brand.offsetWidth / 2))}px`)
+    if (h) nav.style.setProperty('--cy', `${Math.round(h / 2)}px`)
   }
   measure()
-  addEventListener('resize', measure)
+  addEventListener('resize', measure); visualViewport?.addEventListener('resize', measure)
   document.fonts?.ready.then(measure)
 
   const set = (p: number) => { nav.style.setProperty('--p', p.toFixed(4)); const open = p > 0.55; nav.dataset.open = String(open); if (!open) setMenu(false) }

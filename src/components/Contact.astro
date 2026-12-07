@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro'
 import SectionHead from './SectionHead.astro'
 // Contact, the close. One sentence at the scale of the page and the one address that matters under it, then the other ways in as hairline rows.
 const email = 'pavannn16@gmail.com'
@@ -9,12 +10,12 @@ const email = 'pavannn16@gmail.com'
     <p class="big">I build models that <em>run fast enough to matter.</em> If you have one that has to, write to me.</p>
     <p class="mail"><a class="addr" href={`mailto:${email}`}>{email}</a><button type="button" class="copy" data-email={email}>Copy the address</button></p>
     <dl class="ways">
-      <div><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/pavanchauhan16" target="_blank" rel="noopener">linkedin.com/in/pavanchauhan16 <span aria-hidden="true">↗</span></a></dd></div>
-      <div><dt>Résumé</dt><dd><a href="https://drive.google.com/file/d/1dexAuieb3iAAC-vVMcXGAGL8cDsScME3/view?usp=sharing" target="_blank" rel="noopener">View the résumé <span aria-hidden="true">↗</span></a></dd></div>
+      <div><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/pavanchauhan16" target="_blank" rel="noopener">linkedin.com/in/pavanchauhan16 <Arrow d="ne" /></a></dd></div>
+      <div><dt>Résumé</dt><dd><a href="https://drive.google.com/file/d/1dexAuieb3iAAC-vVMcXGAGL8cDsScME3/view?usp=sharing" target="_blank" rel="noopener">View the résumé <Arrow d="ne" /></a></dd></div>
       <div><dt>Based in</dt><dd>Los Angeles, California</dd></div>
     </dl>
   </div>
-  <footer class="foot"><span>Pavan Chauhan, 2026</span><a href="#" class="top">Back to the top <span aria-hidden="true">↑</span></a></footer>
+  <footer class="foot"><span>Pavan Chauhan, 2026</span><a href="#" class="top">Back to the top <Arrow d="up" /></a></footer>
 </section>
 
 <script>

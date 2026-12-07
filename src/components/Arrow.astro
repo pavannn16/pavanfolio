@@ -1,0 +1,10 @@
+---
+// Arrows are drawn, not typed: the arrow characters turn into colour emoji on phones. Directions: ne (opens elsewhere), up, left.
+interface Props { d?: 'ne' | 'up' | 'left' }
+const { d = 'ne' } = Astro.props
+const paths = { ne: 'M3 9 9 3M4 3h5v5', up: 'M6 10.2V2M2.6 5.4 6 2l3.4 3.4', left: 'M10.2 6H2M5.4 2.6 2 6l3.4 3.4' }
+---
+<svg class="arr" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d={paths[d]} fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" /></svg>
+<style is:global>
+  .arr { display: inline-block; width: 0.72em; height: 0.72em; vertical-align: -0.04em; flex: none; overflow: visible; }
+</style>
