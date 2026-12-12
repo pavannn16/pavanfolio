@@ -19,7 +19,7 @@ const email = 'pavannn16@gmail.com'
 </section>
 
 <script>
-  import { gsap, ScrollTrigger, SplitText, lenis } from '../scripts/motion'
+  import { gsap, ScrollTrigger, SplitText, lenis, revealLines } from '../scripts/motion'
   const copy = document.querySelector<HTMLButtonElement>('.ct .copy')!
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(copy.dataset.email!); copy.textContent = 'Copied'; setTimeout(() => (copy.textContent = 'Copy the address'), 1800) } catch { copy.textContent = 'Press Cmd or Ctrl + C on the address' }
@@ -27,12 +27,10 @@ const email = 'pavannn16@gmail.com'
   document.querySelector<HTMLAnchorElement>('.ct .top')!.addEventListener('click', (e) => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 2.4, easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) }) : window.scrollTo({ top: 0 }) })
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const big = document.querySelector<HTMLElement>('.ct .big')!
-    const split = new SplitText(big, { type: 'lines', linesClass: 'ln', mask: 'lines' })
-    gsap.set(split.lines, { yPercent: 108 })
-    gsap.to(split.lines, { yPercent: 0, duration: 1.5, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: big, start: 'top 85%', once: true } })
+    const stop = revealLines(big, { trigger: big, start: 'top 85%', duration: 1.5, stagger: 0.12 })
     gsap.from('.ct .mail', { opacity: 0, y: 18, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.ct .mail', start: 'top 92%', once: true } })
     gsap.from('.ct .ways > div, .ct .foot', { opacity: 0, y: 14, duration: 1.1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.ct .ways', start: 'top 94%', once: true } })
-    return () => split.revert()
+    return stop
   })
 </script>
 

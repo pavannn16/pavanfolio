@@ -15,6 +15,22 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 export { gsap, ScrollTrigger, SplitText }
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
+/**
+ * Line-by-line rise for a heading. autoSplit re-splits once the web fonts have loaded and whenever the width changes, so the lines always
+ * follow the real layout (a split taken with fallback fonts, on a first visit, would lock in the wrong breaks). The reveal state survives a re-split.
+ * No trigger: plays straight away. Returns a cleanup.
+ */
+export function revealLines(el: HTMLElement, o: { trigger?: Element | string; start?: string | (() => string | number); delay?: number; duration?: number; stagger?: number; invalidate?: boolean } = {}) {
+  let shown = false, lines: HTMLElement[] = []
+  const play = () => { shown = true; gsap.to(lines, { yPercent: 0, duration: o.duration ?? 1.3, stagger: o.stagger ?? 0.1, delay: o.delay ?? 0, ease: 'expo.out', overwrite: true }) }
+  const split = SplitText.create(el, {
+    type: 'lines', linesClass: 'ln', mask: 'lines', autoSplit: true,
+    onSplit: (self) => { lines = self.lines as HTMLElement[]; gsap.set(lines, { yPercent: shown ? 0 : 108 }) },
+  })
+  const st = o.trigger ? ScrollTrigger.create({ trigger: o.trigger, start: o.start, once: true, invalidateOnRefresh: o.invalidate, onEnter: play }) : (play(), null)
+  return () => { st?.kill(); split.revert() }
+}
+
 let lenis: Lenis | null = null
 if (!reduced.matches) {
   lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: false })

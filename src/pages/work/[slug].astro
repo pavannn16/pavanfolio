@@ -69,7 +69,7 @@ const next = projects[(i + 1) % projects.length]
     </main>
     <dialog id="lb" aria-label="Enlarged figure"><img alt="" /></dialog>
     <script>
-      import { gsap, ScrollTrigger, SplitText } from '../../scripts/motion'
+      import { gsap, ScrollTrigger, SplitText, revealLines } from '../../scripts/motion'
       import { createReveal } from '../../scripts/reveal'
       const fr = (pos: string): [number, number] => { const [x, y] = pos.split(' ').map(v => parseFloat(v) / 100); return [x ?? 0.5, y ?? 0.5] }
       // every picture on the page arrives the way the rest of the site's do: laid in by brush, stroke by stroke, then exact
@@ -84,12 +84,9 @@ const next = projects[(i + 1) % projects.length]
         const undo: (() => void)[] = []
         // the opening: the name rises out of a mask, the rest settles in, the cover is painted in with time
         const h1 = document.querySelector<HTMLElement>('.hero h1')!
-        const split = new SplitText(h1, { type: 'lines', linesClass: 'ln', mask: 'lines' })
-        gsap.set(split.lines, { yPercent: 108 })
+        undo.push(revealLines(h1, { delay: 0.1, duration: 1.4 }))
         gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.4 } })
-          .to(split.lines, { yPercent: 0, stagger: 0.1 }, 0.1)
           .from('.hero .meta, .hero .full, .hero .lead', { opacity: 0, y: 18, stagger: 0.1 }, 0.25)
-        undo.push(() => split.revert())
         plates.forEach((el, i) => {
           const paint = mountPlate(el, i); if (!paint) return
           const set = (p: number) => { paint.progress(p); el.style.setProperty('--ring', String(Math.min(1, Math.max(0, (p - 0.8) / 0.2)))) }

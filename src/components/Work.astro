@@ -36,7 +36,7 @@ import { projects } from '../data/projects'
 </section>
 
 <script>
-  import { gsap, ScrollTrigger, SplitText } from '../scripts/motion'
+  import { gsap, ScrollTrigger, SplitText, revealLines } from '../scripts/motion'
   import { createReveal } from '../scripts/reveal'
   const spreads = gsap.utils.toArray<HTMLElement>('.work .spread')
   const fr = (pos: string): [number, number] => { const [x, y] = pos.split(' ').map(v => parseFloat(v) / 100); return [x ?? 0.5, y ?? 0.5] }
@@ -46,13 +46,11 @@ import { projects } from '../data/projects'
     spreads.forEach((sp) => {
       const name = sp.querySelector<HTMLElement>('.name')!, plate = sp.querySelector<HTMLElement>('.plate')!, can = plate.querySelector('canvas')!, img = plate.querySelector('img')!
       // the name rises out of a mask, line by line
-      const split = new SplitText(name, { type: 'lines', linesClass: 'ln', mask: 'lines' })
-      gsap.set(split.lines, { yPercent: 108 })
+      undo.push(revealLines(name, { trigger: sp, start: 'top 78%', delay: 0.1, duration: 1.4 }))
       const rest = [sp.querySelector('.meta'), sp.querySelector('.big'), ...sp.querySelectorAll('.words > *')]
       gsap.set(rest, { opacity: 0, y: 16 })
       gsap.timeline({ scrollTrigger: { trigger: sp, start: 'top 78%', once: true } })
         .to(rest.slice(0, 2), { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, 0)
-        .to(split.lines, { yPercent: 0, duration: 1.4, stagger: 0.1, ease: 'expo.out' }, 0.1)
         .to(rest.slice(2), { opacity: 1, y: 0, duration: 1.3, stagger: 0.09, ease: 'expo.out' }, 0.45)
       // the plate arrives the way the hero's painting does: a soft ultramarine ground, then colour, then the detail settling out of focus (the scroll position is the reveal)
       const i = spreads.indexOf(sp)
@@ -63,7 +61,6 @@ import { projects } from '../data/projects'
         ScrollTrigger.create({ trigger: plate, start: 'top 90%', end: 'top 22%', scrub: true, onUpdate: (st) => set(st.progress), onRefresh: (st) => set(st.progress) })
         undo.push(() => { paint.destroy(); plate.classList.remove('gl') })
       }
-      undo.push(() => split.revert())
     })
     return () => undo.forEach(f => f())
   })

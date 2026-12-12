@@ -39,19 +39,17 @@ const groups: [string, Paper[]][] = [['In print', inPrint], ['Research project',
 </section>
 
 <script>
-  import { gsap, ScrollTrigger, SplitText } from '../scripts/motion'
+  import { gsap, ScrollTrigger, SplitText, revealLines } from '../scripts/motion'
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const undo: (() => void)[] = []
     gsap.utils.toArray<HTMLElement>('.res .row').forEach((r) => {
       const rule = r.querySelector('.rule'), yr = r.querySelector('.yr'), t = r.querySelector<HTMLElement>('.t')!, rest = [r.querySelector('.v'), r.querySelector('.f'), r.querySelector('.go')]
-      const split = new SplitText(t, { type: 'lines', linesClass: 'ln', mask: 'lines' })
-      gsap.set(split.lines, { yPercent: 108 }); gsap.set(rule, { scaleX: 0, transformOrigin: 'left' }); gsap.set([yr, ...rest], { opacity: 0, y: 14 })
+      undo.push(revealLines(t, { trigger: r, start: 'top 84%', delay: 0.12 }))
+      gsap.set(rule, { scaleX: 0, transformOrigin: 'left' }); gsap.set([yr, ...rest], { opacity: 0, y: 14 })
       gsap.timeline({ scrollTrigger: { trigger: r, start: 'top 84%', once: true }, defaults: { ease: 'expo.out' } })
         .to(rule, { scaleX: 1, duration: 1.6 }, 0)
         .to(yr, { opacity: 1, y: 0, duration: 1.1 }, 0.1)
-        .to(split.lines, { yPercent: 0, duration: 1.3, stagger: 0.1 }, 0.12)
         .to(rest, { opacity: 1, y: 0, duration: 1.1, stagger: 0.1 }, 0.4)
-      undo.push(() => split.revert())
     })
     gsap.utils.toArray<HTMLElement>('.res .gl, .res .c').forEach((e) => {
       gsap.from(e, { opacity: 0, y: 14, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: e, start: 'top 90%', once: true } })

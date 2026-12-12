@@ -31,7 +31,7 @@ const title = 'About'
 </section>
 
 <script>
-  import { gsap, ScrollTrigger, SplitText } from '../scripts/motion'
+  import { gsap, ScrollTrigger, SplitText, revealLines } from '../scripts/motion'
   import { createReveal } from '../scripts/reveal'
   const sec = document.querySelector<HTMLElement>('.about')!
   const grid = sec.querySelector<HTMLElement>('.grid')!, fig = sec.querySelector<HTMLElement>('.fig')!, can = fig.querySelector('canvas')!
@@ -50,14 +50,14 @@ const title = 'About'
     ScrollTrigger.create({ trigger: grid, start: () => narrow() ? fig.getBoundingClientRect().top + scrollY - innerHeight * 0.9 : 'top 70%', end: () => narrow() ? fig.getBoundingClientRect().top + scrollY - innerHeight * 0.2 : 'top 0%', scrub: true, invalidateOnRefresh: true, onUpdate: (st) => paint?.progress(st.progress), onRefresh: (st) => paint?.progress(st.progress) })
     // the words
     const lead = sec.querySelector<HTMLElement>('.lead')!
-    const split = new SplitText(lead, { type: 'lines', linesClass: 'ln', mask: 'lines' })
+    const leadStart = () => narrow() ? lead.getBoundingClientRect().top + scrollY - innerHeight * 0.88 : 'top 72%'
+    const stopLead = revealLines(lead, { trigger: grid, start: leadStart, invalidate: true, delay: 0.45, duration: 1.4, stagger: 0.12 })
     const rest = gsap.utils.toArray<HTMLElement>('.about .left > :not(.title):not(.lead)')
-    gsap.set(rest, { opacity: 0, y: 18 }); gsap.set(split.lines, { yPercent: 108 })
+    gsap.set(rest, { opacity: 0, y: 18 })
     gsap.timeline({ scrollTrigger: { trigger: grid, start: () => narrow() ? lead.getBoundingClientRect().top + scrollY - innerHeight * 0.88 : 'top 72%', invalidateOnRefresh: true, once: true } })
       .to(rest[0], { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out' }, 0.3)
-      .to(split.lines, { yPercent: 0, duration: 1.4, stagger: 0.12, ease: 'expo.out' }, 0.45)
       .to(rest.slice(1), { opacity: 1, y: 0, duration: 1.3, stagger: 0.1, ease: 'expo.out' }, 0.7)
-    return () => { paint?.destroy(); split.revert(); fig.classList.remove('gl') }
+    return () => { paint?.destroy(); stopLead(); fig.classList.remove('gl') }
   })
   gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => {
     gsap.set('.about .left > *', { opacity: 1, y: 0 })
